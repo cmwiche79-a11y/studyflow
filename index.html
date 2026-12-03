@@ -3,512 +3,418 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f7fc">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>StudyFlow | LPQE 2027</title>
 <style>
-:root{--bg:#f4f7fc;--white:#fff;--blue:#2563eb;--darkblue:#1e40af;--soft:#eff6ff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--green:#059669;--amber:#d97706;--red:#dc2626;--purple:#7e22ce}
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{margin:0;background:var(--bg);color:var(--text)}
-.app{max-width:560px;margin:auto;min-height:100vh;padding:16px 16px 100px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
-.brand small{font-size:10px;color:var(--muted)}
-.brand h1{font-size:24px;margin:3px 0;font-weight:850}
-.brand h1 span{color:var(--blue)}
-.saved{font-size:10px;color:var(--green);background:#ecfdf5;padding:7px 9px;border-radius:20px}
-.hero{background:linear-gradient(135deg,#2563eb,#1e40af);color:white;border-radius:19px;padding:18px;margin-bottom:18px}
-.hero small{opacity:.8;font-size:11px}
-.hero h2{font-size:30px;margin:9px 0 2px}
-.hero p{font-size:12px;opacity:.85;margin:5px 0}
-.progress{height:7px;background:#ffffff40;border-radius:20px;margin-top:13px;overflow:hidden}
-.progress i{display:block;height:100%;background:white;width:0}
-.herofoot{display:flex;justify-content:space-between;margin-top:12px;font-size:11px}
-.section{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 11px}
-.section h2{font-size:15px;margin:0}
-.subtext{font-size:11px;color:var(--muted);margin-top:4px}
+:root{
+ --bg:#f4f6fa;--surface:#fff;--ink:#172033;--muted:#758096;
+ --line:#e6eaf0;--primary:#243f72;--accent:#e8b93f;
+ --green:#25845d;--red:#c64d4d;--shadow:0 8px 28px #1720330d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--blue);color:white;font-size:12px;font-weight:750}
-.btn.light{background:var(--soft);color:var(--darkblue)}
-.btn.danger{background:#fef2f2;color:var(--red)}
-.btn.ghost{background:transparent;color:var(--muted);padding:6px}
-.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:9px}
-.filters{display:flex;gap:7px;overflow:auto;margin-bottom:10px}
-.chip{border:1px solid var(--line);border-radius:30px;background:white;color:var(--muted);padding:7px 11px;font-size:11px;white-space:nowrap}
-.chip.active{background:var(--blue);color:white;border-color:var(--blue)}
-.tabs{display:none}
-.tabs.active{display:block}
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
-.nav{border:0;background:none;color:#94a3b8;font-size:10px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:4px}
-.nav b{font-size:19px}
-.nav.active{color:var(--blue)}
-.task{display:flex;gap:10px;align-items:flex-start}
-.tick{border:1px solid #93c5fd;background:var(--soft);color:white;border-radius:7px;width:23px;height:23px;flex-shrink:0}
-.tick.done{background:var(--blue)}
-.taskbody{flex:1;min-width:0}
-.tasktitle{font-size:13px;font-weight:750}
-.doneText{text-decoration:line-through;color:var(--muted)}
-.meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#f1f5f9;color:#475569}
-.high{background:#fef2f2;color:#dc2626}
-.medium{background:#fffbeb;color:#b45309}
-.low{background:#ecfdf5;color:#047857}
-.empty{text-align:center;background:white;border:1px dashed #cbd5e1;border-radius:14px;padding:25px 15px;font-size:12px;color:var(--muted);line-height:1.6}
-.empty b{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
-.subjectIcon{width:40px;height:40px;background:var(--soft);color:var(--blue);border-radius:12px;display:grid;place-items:center;font-weight:800;flex-shrink:0}
-.subjectRow{display:flex;gap:10px;align-items:center}
-.grow{flex:1;min-width:0}
-.subjectName{font-size:13px;font-weight:800}
-.subjectInfo{font-size:11px;color:var(--muted);margin-top:4px}
-.journal{border-left:3px solid var(--blue)}
-.journal.hurdle{border-left-color:var(--amber)}
-.journal.win{border-left-color:var(--green)}
-.journal.takeaway{border-left-color:var(--purple)}
-.jtype{font-size:10px;text-transform:uppercase;font-weight:850;color:var(--blue)}
-.journal.hurdle .jtype{color:var(--amber)}
-.journal.win .jtype{color:var(--green)}
-.journal.takeaway .jtype{color:var(--purple)}
-.jbody{font-size:13px;line-height:1.5;white-space:pre-wrap;margin-top:8px}
-.stage{display:flex;gap:10px;align-items:center}
-.stageNo{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--blue);font-weight:850;font-size:12px}
-.stage.activeStage .stageNo{background:var(--blue);color:white}
-.stageName{font-size:12px;font-weight:800}
-.stageDesc{font-size:10px;color:var(--muted);margin-top:3px}
-.topicTitle{font-size:13px;font-weight:800}
-.topicMeta{font-size:10px;color:var(--muted);margin-top:5px}
-.status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#f1f5f9;color:#475569}
-.status.studying{background:#eff6ff;color:#2563eb}
-.status.covered{background:#fffbeb;color:#b45309}
-.status.ready{background:#ecfdf5;color:#047857}
-.topicActions{display:flex;gap:5px;margin-top:11px;flex-wrap:wrap}
-.topicActions button{font-size:10px;border:1px solid var(--line);background:#fff;padding:6px 8px;border-radius:8px;color:#475569}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:10px;font-weight:800;color:#475569;margin-bottom:6px}
-input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--text);font-size:13px;outline:none}
+header{background:#101827;color:white;padding:23px 19px 20px}
+.headrow{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.brand span{color:var(--accent)}
+.date{font-size:12px;color:#c5ccda;margin-top:5px}
+.target{background:#ffffff14;border:1px solid #ffffff22;border-radius:13px;padding:9px 12px;font-size:12px}
+main{max-width:760px;margin:auto;padding:17px 15px 105px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:none}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--muted);padding:10px 13px;border-radius:12px;font-size:12px;font-weight:700}
+.tabs button.active{background:var(--primary);color:white;border-color:var(--primary)}
+.page{display:none}.page.active{display:block}
+h2{font-size:21px;margin:8px 0 5px;letter-spacing:-.5px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.big{font-size:27px;font-weight:800;letter-spacing:-1px}
+.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--green);border-radius:20px;width:0}
+.btn{border:0;background:var(--primary);color:white;border-radius:11px;padding:11px 14px;font-weight:700;font-size:13px}
+.btn.light{background:#eef2f8;color:var(--primary)}
+.btn.gold{background:var(--accent);color:#30250b}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn.full{width:100%}
+.task{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task input{margin-top:4px;width:18px;height:18px;accent-color:var(--green)}
+.taskname{font-weight:700;font-size:13px}
+.task.done .taskname{text-decoration:line-through;color:var(--muted)}
+.taskmeta{font-size:11px;color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:6px;margin-left:auto}
+.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#eef2f8;color:#52627b;font-weight:700}
+.pill.high{background:#fff0ed;color:#b44b37}
+.pill.medium{background:#fff6dc;color:#98711c}
+.pill.low{background:#e9f6ef;color:#28714e}
+.field{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dce2eb;background:white;color:var(--ink);border-radius:10px;padding:11px;font-size:13px;outline:none}
 textarea{min-height:75px;resize:vertical}
-input:focus,select:focus,textarea:focus{border-color:#93c5fd;background:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.overlay{position:fixed;inset:0;background:#0f172a88;display:none;align-items:flex-end;justify-content:center;z-index:20}
-.overlay.open{display:flex}
-.sheet{width:min(560px,100%);max-height:90vh;overflow:auto;background:white;border-radius:22px 22px 0 0;padding:15px 18px calc(24px + env(safe-area-inset-bottom))}
-.handle{width:38px;height:4px;border-radius:5px;background:#cbd5e1;margin:0 auto 15px}
-.sheetHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.sheetHead h3{font-size:17px;margin:0}
-.close{border:0;background:#f1f5f9;border-radius:50%;width:30px;height:30px;font-size:18px;color:var(--muted)}
-.actions{display:flex;gap:9px;margin-top:15px}
-.actions>*{flex:1}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0f172a;color:white;padding:10px 15px;border-radius:30px;font-size:11px;opacity:0;transition:.2s;z-index:40;pointer-events:none}
-.toast.show{opacity:1}
-a{color:var(--blue)}
-@media(min-width:600px){body{padding:20px 0}.app{border-radius:20px;box-shadow:0 10px 40px #0f172a0c}.bottom{bottom:20px;border-radius:0 0 20px 20px}}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subjectrow,.topicrow{padding:13px 0;border-bottom:1px solid var(--line)}
+.subjectrow:last-child,.topicrow:last-child{border:0}
+.topic-title{font-size:13px;font-weight:750;line-height:1.4}
+.topic-code{font-size:10px;color:var(--muted);font-weight:800;margin-bottom:4px}
+.topic-actions{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status{font-size:10px;border:0;border-radius:20px;padding:6px 9px;background:#eef1f6;color:#526078;font-weight:700}
+.status.studying{background:#e9f0ff;color:#315a9d}
+.status.covered{background:#fff5d9;color:#8a681b}
+.status.ready{background:#e5f5eb;color:#24734c}
+.status.not{background:#f0f1f4;color:#6c7482}
+.filterbar{display:flex;gap:6px;overflow:auto;margin:12px 0}
+.filterbar button{white-space:nowrap;border:1px solid var(--line);background:white;padding:8px 10px;border-radius:20px;font-size:11px;color:var(--muted)}
+.filterbar button.active{background:var(--primary);color:white}
+.stage{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.stage:last-child{border:0}
+.stage-no{width:28px;height:28px;flex-shrink:0;border-radius:9px;background:#eef2f8;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:12px}
+.stage strong{font-size:13px}.stage p{font-size:11px;color:var(--muted);margin:4px 0}
+.smallheading{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:800;margin:16px 0 7px}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#11182788;z-index:10;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:650px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 17px 35px}
+.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.sheethead h3{margin:0;font-size:17px}
+.close{border:0;background:#e6eaf0;border-radius:50%;width:32px;height:32px;font-size:18px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.bottomnav div{width:100%;max-width:760px;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+.navitem{border:0;background:none;color:var(--muted);font-size:10px;font-weight:700;padding:5px}
+.navitem.active{color:var(--primary)}
+.navitem b{display:block;font-size:18px;margin-bottom:3px}
+.notice{font-size:11px;color:var(--muted);line-height:1.5}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:20px;margin:20px}.bottomnav{display:none}main{padding-bottom:35px}}
 </style>
 </head>
 <body>
-<div class="app">
 <header>
-<div class="brand"><small>YOUR PERSONAL STUDY SPACE</small><h1>Study<span>Flow</span></h1></div>
-<div class="saved">● Saved locally</div>
+ <div class="headrow">
+  <div>
+   <div class="brand">Study<span>Flow</span></div>
+   <div class="date" id="todayDate"></div>
+  </div>
+  <div class="target">LPQE 2027 · April</div>
+ </div>
 </header>
+<main>
+ <nav class="tabs" id="tabs">
+  <button class="active" data-page="today">Today</button>
+  <button data-page="subjects">Subjects</button>
+  <button data-page="journal">Study log</button>
+  <button data-page="lpqe">LPQE 2027</button>
+ </nav>
 
-<div class="hero">
-<small id="heroLabel">TODAY'S STUDY PROGRESS</small>
-<h2 id="heroScore">0 / 0</h2>
-<p id="heroText">Start with one task. Every session counts.</p>
-<div class="progress"><i id="heroBar"></i></div>
-<div class="herofoot"><span id="heroLeft">No pending tasks</span><strong id="heroPercent">0%</strong></div>
-</div>
+ <section class="page active" id="page-today">
+  <h2>Today's focus</h2>
+  <p class="sub">Make progress one focused session at a time.</p>
+  <div class="card">
+   <div class="row"><div><div class="muted">Daily study target</div><div class="big">6 hours</div></div><div style="text-align:right"><div class="muted">Completed</div><div class="big" id="todayHours">0h</div></div></div>
+   <div class="progress"><div id="dailyProgress"></div></div>
+   <div class="muted" id="dailyCaption">Your daily progress will appear here.</div>
+  </div>
+  <div class="row" style="margin:18px 0 10px"><h3 style="margin:0;font-size:15px">Study queue</h3><button class="btn small" onclick="openTask()">+ Add task</button></div>
+  <div class="card" id="taskList"></div>
+  <div class="card">
+   <h3>Quick focus</h3>
+   <div class="row"><div><strong id="focusClock" style="font-size:27px">25:00</strong><div class="muted">Pomodoro focus timer</div></div><div class="actions"><button class="btn small" onclick="startTimer()">Start</button><button class="btn light small" onclick="pauseTimer()">Pause</button><button class="btn light small" onclick="resetTimer()">Reset</button></div></div>
+  </div>
+ </section>
 
-<!-- TODAY -->
-<section class="tabs active" id="tab-today">
-<div class="section">
-<div><h2>Today's study queue</h2><div class="subtext" id="todayDate"></div></div>
-<button class="btn" onclick="openTask()">＋ Add task</button>
-</div>
-<div class="filters">
-<button class="chip active" onclick="taskFilter='all';renderTasks()">All</button>
-<button class="chip" onclick="taskFilter='open';renderTasks()">To do</button>
-<button class="chip" onclick="taskFilter='done';renderTasks()">Completed</button>
-</div>
-<div id="taskList"></div>
-<div class="section"><h2>Quick study log</h2><button class="btn light" onclick="openJournal()">＋ Entry</button></div>
-<div class="card"><div class="subtext">Record a hurdle, a key takeaway or a milestone from today's study.</div></div>
-</section>
+ <section class="page" id="page-subjects">
+  <h2>Subjects</h2><p class="sub">Organise the areas you're studying.</p>
+  <div class="row" style="margin-bottom:12px"><span class="muted" id="subjectCount"></span><button class="btn small" onclick="openSubject()">+ Add subject</button></div>
+  <div class="card" id="subjectList"></div>
+ </section>
 
-<!-- SUBJECTS -->
-<section class="tabs" id="tab-subjects">
-<div class="section"><div><h2>Subjects & courses</h2><div class="subtext">Organise your syllabus</div></div><button class="btn" onclick="openSubject()">＋ Add</button></div>
-<div class="field"><input id="subjectSearch" placeholder="Search subjects..." oninput="renderSubjects()"></div>
-<div id="subjectList"></div>
-</section>
+ <section class="page" id="page-journal">
+  <h2>Study log</h2><p class="sub">Capture what you learned, what challenged you and what went well.</p>
+  <div class="row" style="margin-bottom:12px"><span class="muted">Your study reflections</span><button class="btn small" onclick="openJournal()">+ New entry</button></div>
+  <div id="journalList"></div>
+ </section>
 
-<!-- JOURNAL -->
-<section class="tabs" id="tab-journal">
-<div class="section"><div><h2>Study journal</h2><div class="subtext">Hurdles, takeaways and wins</div></div><button class="btn" onclick="openJournal()">＋ Entry</button></div>
-<div class="filters">
-<button class="chip active" onclick="journalFilter='all';renderJournal()">All</button>
-<button class="chip" onclick="journalFilter='hurdle';renderJournal()">Hurdles</button>
-<button class="chip" onclick="journalFilter='takeaway';renderJournal()">Takeaways</button>
-<button class="chip" onclick="journalFilter='win';renderJournal()">Wins</button>
-</div>
-<div id="journalList"></div>
-</section>
+ <section class="page" id="page-lpqe">
+  <h2>LPQE 2027</h2>
+  <p class="sub">Professional Conduct and Ethics · April 2027</p>
+  <div class="card">
+   <div class="row"><div><div class="muted">Courses passed</div><div class="big">10 / 11</div></div><div style="text-align:right"><div class="muted">Outstanding course</div><strong>Professional Conduct<br>and Ethics</strong></div></div>
+   <hr>
+   <div class="row"><span class="muted">Exam target</span><strong>April 2027</strong></div>
+   <div class="row" style="margin-top:8px"><span class="muted">Daily study target</span><strong>6 hours</strong></div>
+  </div>
+  <div class="card">
+   <h3>Preparation programme</h3>
+   <div class="stage"><div class="stage-no">1</div><div><strong>Complete syllabus coverage</strong><p>Work through every syllabus topic and build a reliable foundation.</p></div></div>
+   <div class="stage"><div class="stage-no">2</div><div><strong>Consolidation and revision</strong><p>Revisit covered topics, legislation, cases and professional principles.</p></div></div>
+   <div class="stage"><div class="stage-no">3</div><div><strong>Past-paper practice and assessments</strong><p>Practise applying the law and answering examination questions.</p></div></div>
+   <div class="stage"><div class="stage-no">4</div><div><strong>Final examination preparation</strong><p>Target weaknesses and consolidate exam-ready knowledge.</p></div></div>
+  </div>
+  <div class="card">
+   <div class="row"><div><h3 style="margin:0">Syllabus tracker</h3><div class="muted" id="topicSummary" style="margin-top:5px"></div></div><button class="btn small" onclick="openTopic()">+ Add topic</button></div>
+   <div class="progress"><div id="topicProgress"></div></div>
+   <div class="filterbar" id="topicFilters">
+    <button class="active" data-filter="All">All</button>
+    <button data-filter="Not started">Not started</button>
+    <button data-filter="Studying">Studying</button>
+    <button data-filter="Covered — needs revision">Needs revision</button>
+    <button data-filter="Exam-ready">Exam-ready</button>
+   </div>
+   <input id="topicSearch" placeholder="Search syllabus topics..." oninput="renderTopics()" style="margin-bottom:8px">
+   <div id="topicList"></div>
+  </div>
+  <div class="card">
+   <h3>Recommended texts</h3>
+   <p class="notice">Boulton – Conduct and Etiquette at the Bar.</p>
+   <p class="notice">Lund – Guide to Professional Conduct and Ethics.</p>
+   <p class="notice">Lewis and Kyrou’s – Handy Hints on Legal Practice.</p>
+   <hr>
+   <h3>Statutes and rules listed in the syllabus</h3>
+   <ul class="notice" style="padding-left:18px;line-height:1.9">
+    <li>Legal Practitioners Act, Cap 30.</li>
+    <li>Law Association of Zambia Act, Cap 31.</li>
+    <li>The Law Association of Zambia (General) Rules, 1996.</li>
+    <li>The Legal Practitioners Practice Rules 2002 (S.I. No. 51 of 2002).</li>
+    <li>The Legal Practitioners (Publicity) Rules 2017 (S.I. No. 23 of 2017).</li>
+   </ul>
+  </div>
+  <p class="notice">Source note: syllabus topics are transcribed from the screenshots provided. Section 1.10 is incomplete in the supplied images. Verify the full course outline and any updates against the official ZIALE material.</p>
+ </section>
+</main>
 
-<!-- LPQE WORKSPACE -->
-<section class="tabs" id="tab-lpqe">
-<div class="section">
-<div><h2>LPQE 2027 workspace</h2><div class="subtext">Professional Conduct and Ethics</div></div>
-<span class="status ready">10/11 passed</span>
-</div>
-
-<div class="card">
-<div class="subtext">YOUR EXAMINATION TARGET</div>
-<h2 style="font-size:23px;margin:7px 0;color:var(--blue)">April 2027</h2>
-<div style="font-size:12px;font-weight:800">Professional Conduct and Ethics</div>
-<div class="subtext" style="margin-top:6px">One outstanding course. One clear objective.</div>
-</div>
-
-<div class="section"><h2>Preparation programme</h2></div>
-<div class="card">
-<div class="stage activeStage"><span class="stageNo">1</span><div><div class="stageName">Complete syllabus coverage</div><div class="stageDesc">Work through every examinable topic</div></div></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-<div class="stage"><span class="stageNo">2</span><div><div class="stageName">Consolidation and revision</div><div class="stageDesc">Strengthen understanding and recall</div></div></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-<div class="stage"><span class="stageNo">3</span><div><div class="stageName">Past-paper practice</div><div class="stageDesc">Apply legal principles to examination questions</div></div></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-<div class="stage"><span class="stageNo">4</span><div><div class="stageName">Final examination preparation</div><div class="stageDesc">Test readiness and address weaknesses</div></div></div>
-</div>
-
-<div class="section">
-<div><h2>Syllabus tracker</h2><div class="subtext">Add topics from your official syllabus</div></div>
-<button class="btn" onclick="openTopic()">＋ Topic</button>
-</div>
-
-<div class="card">
-<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:750"><span>Overall topic progress</span><span id="topicPercent">0%</span></div>
-<div class="progress" style="background:#e2e8f0"><i id="topicBar" style="background:var(--blue)"></i></div>
-<div class="grid" style="margin-top:12px;text-align:center">
-<div><strong id="topicTotal">0</strong><div class="subtext">Topics</div></div>
-<div><strong id="topicReady">0</strong><div class="subtext">Exam-ready</div></div>
-</div>
-</div>
-
-<div class="filters">
-<button class="chip active" onclick="topicFilter='all';renderTopics()">All topics</button>
-<button class="chip" onclick="topicFilter='Not started';renderTopics()">Not started</button>
-<button class="chip" onclick="topicFilter='Studying';renderTopics()">Studying</button>
-<button class="chip" onclick="topicFilter='Covered — needs revision';renderTopics()">Covered</button>
-<button class="chip" onclick="topicFilter='Exam-ready';renderTopics()">Exam-ready</button>
-</div>
-<div id="topicList"></div>
-
-<div class="section"><h2>Previously discussed topics</h2></div>
-<div class="card">
-<div class="subtext">These are reminders from earlier study discussions, not confirmed syllabus entries.</div>
-<div style="font-size:12px;line-height:2;margin-top:8px">
-• Relationship with the Court<br>
-• Prosecuting fairly<br>
-• Potential conflicts of interest
-</div>
-<button class="btn light" style="margin-top:10px" onclick="addSuggestedTopics()">Add these to tracker</button>
-</div>
-<div class="section"><h2>Study target</h2></div>
-<div class="card">
-<div class="topicTitle">Daily study target</div>
-<div class="subtext">Your established target is six hours per day.</div>
-<div style="font-size:25px;font-weight:850;color:var(--blue);margin-top:8px">6 hours</div>
-</div>
-</section>
+<div class="bottomnav">
+ <div>
+  <button class="navitem active" data-page="today"><b>⌂</b>Today</button>
+  <button class="navitem" data-page="subjects"><b>▤</b>Subjects</button>
+  <button class="navitem" data-page="journal"><b>✎</b>Study log</button>
+  <button class="navitem" data-page="lpqe"><b>⚖</b>LPQE 2027</button>
+ </div>
 </div>
 
-<nav class="bottom">
-<button class="nav active" data-tab="today" onclick="tab('today')"><b>☀</b>Today</button>
-<button class="nav" data-tab="subjects" onclick="tab('subjects')"><b>▤</b>Subjects</button>
-<button class="nav" data-tab="journal" onclick="tab('journal')"><b>✎</b>Study log</button>
-<button class="nav" data-tab="lpqe" onclick="tab('lpqe')"><b>⚖</b>LPQE 2027</button>
-</nav>
-
-<!-- TASK SHEET -->
-<div class="overlay" id="taskOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="taskHeading">Add study task</h3><button class="close" onclick="closeSheet('taskOverlay')">×</button></div>
-<form id="taskForm">
-<input type="hidden" id="taskId">
-<div class="field"><label>STUDY TASK</label><input id="taskTitle" required placeholder="What will you study?"></div>
-<div class="field"><label>SUBJECT</label><select id="taskSubject"></select></div>
-<div class="grid">
-<div class="field"><label>PRIORITY</label><select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
-<div class="field"><label>FOCUS SESSION</label><select id="taskSession"><option>Deep study</option><option>Reading</option><option>Revision</option><option>Practice questions</option><option>Past paper</option><option>Research</option></select></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="sheet">
+  <div class="sheethead"><h3 id="modalTitle">Details</h3><button class="close" onclick="closeModal()">×</button></div>
+  <div id="modalBody"></div>
+ </div>
 </div>
-<div class="grid">
-<div class="field"><label>DATE</label><input type="date" id="taskDate" required></div>
-<div class="field"><label>DURATION (MINUTES)</label><input type="number" id="taskDuration" min="0" placeholder="Optional"></div>
-</div>
-<div class="field"><label>NOTES</label><textarea id="taskNotes" placeholder="Additional details..."></textarea></div>
-<div class="actions"><button type="button" class="btn light" onclick="closeSheet('taskOverlay')">Cancel</button><button class="btn">Save task</button></div>
-</form>
-</div>
-</div>
-
-<!-- SUBJECT SHEET -->
-<div class="overlay" id="subjectOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="subjectHeading">Add subject</h3><button class="close" onclick="closeSheet('subjectOverlay')">×</button></div>
-<form id="subjectForm">
-<input type="hidden" id="subjectId">
-<div class="field"><label>SUBJECT NAME</label><input id="subjectName" required placeholder="e.g. Professional Conduct and Ethics"></div>
-<div class="field"><label>DESCRIPTION</label><input id="subjectDescription" placeholder="Optional description"></div>
-<div class="actions"><button type="button" class="btn light" onclick="closeSheet('subjectOverlay')">Cancel</button><button class="btn">Save subject</button></div>
-</form>
-</div>
-</div>
-
-<!-- JOURNAL SHEET -->
-<div class="overlay" id="journalOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="journalHeading">New study entry</h3><button class="close" onclick="closeSheet('journalOverlay')">×</button></div>
-<form id="journalForm">
-<input type="hidden" id="journalId">
-<div class="field"><label>ENTRY TYPE</label><select id="journalType"><option value="takeaway">Key takeaway</option><option value="hurdle">Hurdle / challenge</option><option value="win">Win / milestone</option></select></div>
-<div class="field"><label>TITLE</label><input id="journalTitle" placeholder="Optional heading"></div>
-<div class="field"><label>YOUR ENTRY</label><textarea id="journalBody" required placeholder="Write your reflection..."></textarea></div>
-<div class="field"><label>SUBJECT</label><select id="journalSubject"></select></div>
-<div class="actions"><button type="button" class="btn light" onclick="closeSheet('journalOverlay')">Cancel</button><button class="btn">Save entry</button></div>
-</form>
-</div>
-</div>
-
-<!-- TOPIC SHEET -->
-<div class="overlay" id="topicOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="topicHeading">Add syllabus topic</h3><button class="close" onclick="closeSheet('topicOverlay')">×</button></div>
-<form id="topicForm">
-<input type="hidden" id="topicId">
-<div class="field"><label>TOPIC / SUBTOPIC</label><input id="topicName" required placeholder="Enter syllabus topic"></div>
-<div class="field"><label>SUBTOPIC / DESCRIPTION</label><input id="topicDescription" placeholder="Optional description"></div>
-<div class="field"><label>STUDY STATUS</label><select id="topicStatus"><option>Not started</option><option>Studying</option><option>Covered — needs revision</option><option>Exam-ready</option></select></div>
-<div class="field"><label>RELEVANT LEGISLATION</label><textarea id="topicLaw" placeholder="Acts, sections and regulations..."></textarea></div>
-<div class="field"><label>IMPORTANT CASES</label><textarea id="topicCases" placeholder="Case names and principles..."></textarea></div>
-<div class="field"><label>PROFESSIONAL RULES & PRINCIPLES</label><textarea id="topicRules" placeholder="Relevant rules and principles..."></textarea></div>
-<div class="field"><label>PRACTICAL APPLICATION</label><textarea id="topicApplication" placeholder="Practical scenarios and application..."></textarea></div>
-<div class="field"><label>EXAMINATION QUESTIONS</label><textarea id="topicQuestions" placeholder="Questions to practise..."></textarea></div>
-<div class="field"><label>AREAS OF WEAKNESS</label><textarea id="topicWeakness" placeholder="What requires more work?"></textarea></div>
-<div class="actions"><button type="button" class="btn light" onclick="closeSheet('topicOverlay')">Cancel</button><button class="btn">Save topic</button></div>
-</form>
-</div>
-</div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-'use strict';
-const K={
-tasks:'studyapp_tasks',
-subjects:'studyapp_subjects',
-journal:'studyapp_journal',
-settings:'studyapp_settings',
-topics:'studyapp_lpqe_topics',
-programme:'studyapp_lpqe_programme'
+const KEYS={
+ tasks:"studyapp_tasks",subjects:"studyapp_subjects",
+ journal:"studyapp_journal",settings:"studyapp_settings",
+ topics:"studyapp_lpqe_topics",programme:"studyapp_lpqe_programme"
 };
 const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const today=()=>{
-let d=new Date();
-return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-};
-function load(key,fallback=[]){
-try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let tasks=read(KEYS.tasks),subjects=read(KEYS.subjects),journal=read(KEYS.journal);
+let topics=read(KEYS.topics),settings=read(KEYS.settings,{});
+let topicFilter="All",editingTopic=null,timerSeconds=1500,timerInterval=null;
+
+const syllabus=[
+["1.1","Introduction to the Legal Profession",[
+["1.1.1","Evolution of the Legal Profession"],["1.1.2","Characteristics of a Profession"],["1.1.3","What Is Law Practice?"],["1.1.4","Regulation of Law Practice in Zambia"],["1.1.5","The Law Association of Zambia"],["1.1.6","Precedence at the Bar"],["1.1.7","Council of The Law Association of Zambia"],["1.1.8","Legal Practitioners Committee"],["1.1.9","Disciplinary Committee"]
+]],
+["1.2","The Lawyer-Client Relationship",[
+["1.2.1","Who is the client?"],["1.2.2","First interview with the client"],["1.2.3","Maintaining contact with the client"],["1.2.4","Nature of a retainer and when it can be terminated"],["1.2.5","Adhering to instructions – Letter of demand"],["1.2.6","Overriding ethical obligations"],["1.2.7","Independence from client"],["1.2.8","Confidentiality"],["1.2.9","What do you do when client tells you he/she is guilty?"],["1.2.10","Legal Professional Privilege"],["1.2.11","Conflict of interest"],["1.2.12","Precautions against negligence"],["1.2.13","Costs"],["1.2.14","Attorney’s lien"],["1.2.15","Sexual relationship with the client"],["1.2.16","Summary of lawyer’s duties to client"]
+]],
+["1.3","Relationship with Other Practitioners",[
+["1.3.1","Duty to fellow practitioners"],["1.3.2","Communication with another practitioner’s client or witness"],["1.3.3","Duty to attempt excuria settlements on trite law"]
+]],
+["1.4A","The Lawyer and Alternative Dispute Resolution Mechanisms",[
+["1.3.1A","Conducting negotiations"],["1.3.2A","Alternative Dispute Resolution Procedures"],["1.3.3A","Role of Counsel in Alternative Dispute Resolution"]
+]],
+["1.4B","Relationship with the Court",[
+["1.4.1","Conduct in Court"],["1.4.2","Relationship with Judges and Magistrates"],["1.4.3","Contempt of Court"],["1.4.4","Conducting a case"],["1.4.5","Court etiquette"],["1.4.6","Summary of Counsels duties to the Court"],["1.4.7","Fidelity to the Law"]
+]],
+["1.5","Relationship with the Profession and the Community",[
+["1.5.1","Duty to Profession and Community"],["1.5.2","Assisting the Disadvantaged (Pro bono)"],["1.5.3","Types of unprofessional conduct"]
+]],
+["1.6","Mistakes and Misapprehensions",[
+["1.6.1","Learning from mistakes"],["1.6.2","General mistakes and misapprehensions"],["1.6.3","Common mistakes in property matters"],["1.6.4","Common mistakes in litigation matters"],["1.6.5","Common mistakes in commercial matters"],["1.6.6","A Summary of Ethical Scenarios in the legal profession: inflated experience at the Bar, Creative Bills, Client’s request, Missing Data, Unethical conduct of fellow Counsel, Predicting legal outcome of Client’s case, Questionable Gifts from client, Altered court files, Handling Pressure from the Bench etc"]
+]],
+["1.7","Practice Management",[
+["1.7.1","Importance of Practice Management"],["1.7.2","Prioritising"],["1.7.3","File Management"],["1.7.4","Legal Research"],["1.7.5","Advertising"],["1.7.6","The Ethical Side of Lawyer’s"]
+]],
+["1.8","Working in the Law",[
+["1.8.1","Career options"],["1.8.2","Working as Advocate in Private Practice"],["1.8.3","Working as In-House Corporate Counsel"],["1.8.4","Working as an In-House Government Lawyer – Role of a Prosecutor etc"],["1.8.5","Working on the Bench (clarify if this should be taught in a legal practice course)"],["1.8.6","Highlight what will be taught (Highlight what will be taught)"],["1.8.7","Mental Health, Substance Abuse and Realities of Modern Practice"],["1.8.8","Issues in law practice: morality and the law, law and religion, computerised billing, lawyers and foreign legal services-ethical issues"]
+]],
+["1.9","Institutions for Regulating the Legal Profession in Zambia",[
+["1.9.1","Judicial Complaints Commission"],["1.9.2","Jurisdiction"],["1.9.3","Procedure"],["1.9.4","Representation"],["1.9.5","Powers"],["1.9.6","Tribunals no longer valid – syllabus note asks whether this topic should remain; instead Judicial Service Commission, Legal Practitioners Committee"],["1.9.6.1","Procedure"],["1.9.6.2","Representation"],["1.9.6.3","Powers"],["1.9.7","The Disciplinary Committee"],["1.9.7.1","Procedure"],["1.9.7.2","Representation and"],["1.9.7.3","Powers of DC"],["1.9.7.4","Striking off the Roll, Restoration and the current Judicial stance"]
+]],
+["1.10","Leaving the Law",[
+["1.10","Further subtopics not visible in supplied screenshots — to be completed"]
+]]
+];
+
+// Seed the tracker only if there is no saved topic data.
+if(!Array.isArray(topics)||topics.length===0){
+ topics=syllabus.flatMap(([section,title,items])=>[
+ {id:section,title,section:true,status:"Not started",details:{}},
+ ...items.map(([code,name])=>({id:code,title:name,section:section,status:"Not started",details:{}}))
+ ]);
+ write(KEYS.topics,topics);
 }
-let tasks=load(K.tasks),subjects=load(K.subjects),journal=load(K.journal),topics=load(K.topics),settings=load(K.settings,{});
-let taskFilter='all',journalFilter='all',topicFilter='all';
-function save(){
-try{
-localStorage.setItem(K.tasks,JSON.stringify(tasks));
-localStorage.setItem(K.subjects,JSON.stringify(subjects));
-localStorage.setItem(K.journal,JSON.stringify(journal));
-localStorage.setItem(K.topics,JSON.stringify(topics));
-localStorage.setItem(K.settings,JSON.stringify(settings));
-}catch(e){toast('Unable to save data.')}
+function saveAll(){
+ write(KEYS.tasks,tasks);write(KEYS.subjects,subjects);
+ write(KEYS.journal,journal);write(KEYS.topics,topics);
+ write(KEYS.settings,settings);
 }
-function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function dateLabel(s){
-if(!s)return '';
-return new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function dateKey(){return new Date().toISOString().slice(0,10);}
+function prettyDate(d){return new Date(d+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});}
+$("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function go(page){
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
 }
-function toast(msg){
-let el=$('toast');el.textContent=msg;el.classList.add('show');
-clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1800);
-}
-function tab(name){
-document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));
-document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
-if(name==='lpqe')renderTopics();
-}
-function openSheet(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
-function closeSheet(id){$(id).classList.remove('open');document.body.style.overflow=''}
-document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeSheet(el.id)}));
-function subjectName(id){return subjects.find(s=>s.id===id)?.name||''}
-function updateSelects(){
-let o=subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-$('taskSubject').innerHTML='<option value="">No subject</option>'+o;
-$('journalSubject').innerHTML='<option value="">General study</option>'+o;
-}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+
+function renderAll(){renderTasks();renderSubjects();renderJournal();renderTopics();}
+
 function renderTasks(){
-let list=tasks.filter(t=>t.date===today());
-let done=list.filter(t=>t.done).length,total=list.length,p=total?Math.round(done/total*100):0;
-$('heroLabel').textContent="TODAY'S STUDY PROGRESS";
-$('heroScore').textContent=done+' / '+total;
-$('heroText').textContent=total?(p===100?'All tasks completed. Well done.':(total-done)+' tasks remaining. Keep going.'):'Start with one task. Every session counts.';
-$('heroBar').style.width=p+'%';$('heroPercent').textContent=p+'%';
-$('heroLeft').textContent=(total-done)+' pending';
-$('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-let shown=list.filter(t=>taskFilter==='all'||(taskFilter==='done'?t.done:!t.done));
-shown.sort((a,b)=>Number(a.done)-Number(b.done));
-$('taskList').innerHTML=shown.length?shown.map(t=>`
-<div class="card">
-<div class="task">
-<button class="tick ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</button>
-<div class="taskbody">
-<div class="tasktitle ${t.done?'doneText':''}">${esc(t.title)}</div>
-<div class="meta">
-${t.subjectId?`<span class="tag">${esc(subjectName(t.subjectId))}</span>`:''}
-<span class="tag ${t.priority.toLowerCase()}">${esc(t.priority)} priority</span>
-<span class="tag">${esc(t.session)}</span>
-${t.duration?`<span class="tag">${t.duration} min</span>`:''}
-</div>
-${t.notes?`<div class="subtext">${esc(t.notes)}</div>`:''}
-<div class="meta"><button class="btn ghost" onclick="editTask('${t.id}')">Edit</button><button class="btn ghost" onclick="deleteTask('${t.id}')">Delete</button></div>
-</div></div></div>`).join(''):'<div class="empty"><b>Your queue is clear</b>Add a study task to get started.</div>';
+ const list=$("taskList"),today=tasks.filter(t=>t.date===dateKey());
+ if(!today.length){list.innerHTML='<div class="empty">No tasks scheduled for today. Add your first study task.</div>';}
+ else list.innerHTML=today.map(t=>`
+ <div class="task ${t.done?"done":""}">
+ <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+ <div style="flex:1;min-width:0">
+ <div class="taskname">${esc(t.title)}</div>
+ <div class="taskmeta">${esc(t.subject||"General")} · ${esc(t.type||"Study")} · ${Number(t.duration)||0} min</div>
+ <div class="topic-actions"><span class="pill ${(t.priority||"medium").toLowerCase()}">${esc(t.priority||"Medium")}</span></div>
+ </div>
+ <div class="actions"><button class="btn light small" onclick="openTask('${t.id}')">Edit</button><button class="btn danger small" onclick="deleteTask('${t.id}')">×</button></div>
+ </div>`).join("");
+ const mins=today.filter(t=>t.done).reduce((a,t)=>a+(Number(t.duration)||0),0);
+ $("todayHours").textContent=(mins/60).toFixed(1)+"h";
+ $("dailyProgress").style.width=Math.min(100,mins/360*100)+"%";
+ $("dailyCaption").textContent=`${mins} of 360 study minutes completed today.`;
 }
 function openTask(id){
-$('taskForm').reset();$('taskId').value='';$('taskDate').value=today();$('taskHeading').textContent='Add study task';updateSelects();
-if(id){
-let t=tasks.find(x=>x.id===id);if(!t)return;
-$('taskId').value=id;$('taskTitle').value=t.title;$('taskSubject').value=t.subjectId||'';
-$('taskPriority').value=t.priority;$('taskSession').value=t.session;$('taskDate').value=t.date;
-$('taskDuration').value=t.duration||'';$('taskNotes').value=t.notes||'';
-$('taskHeading').textContent='Edit study task';
+ const t=tasks.find(x=>x.id===id)||{};
+ showModal(id?"Edit study task":"Add study task",`
+ <form onsubmit="saveTask(event,'${id||""}')">
+ <div class="field"><label>Task</label><input name="title" required value="${esc(t.title||"")}" placeholder="e.g. Read confidentiality"></div>
+ <div class="field"><label>Subject</label><select name="subject"><option value="">General study</option>${subjects.map(s=>`<option ${s.name===t.subject?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+ <div class="grid2">
+ <div class="field"><label>Date</label><input name="date" type="date" value="${t.date||dateKey()}" required></div>
+ <div class="field"><label>Duration (minutes)</label><input name="duration" type="number" min="5" value="${t.duration||60}"></div>
+ </div>
+ <div class="grid2">
+ <div class="field"><label>Priority</label><select name="priority">${["High","Medium","Low"].map(x=>`<option ${x===(t.priority||"Medium")?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div class="field"><label>Study type</label><select name="type">${["Reading","Revision","Practice questions","Research","Class","Other"].map(x=>`<option ${x===(t.type||"Reading")?"selected":""}>${x}</option>`).join("")}</select></div>
+ </div>
+ <div class="field"><label>Notes</label><textarea name="notes">${esc(t.notes||"")}</textarea></div>
+ <button class="btn full">Save task</button>
+ </form>`);
 }
-openSheet('taskOverlay');
+function saveTask(e,id){
+ e.preventDefault();const f=new FormData(e.target),old=tasks.find(x=>x.id===id);
+ const item={id:id||uid(),title:f.get("title"),subject:f.get("subject"),date:f.get("date"),duration:f.get("duration"),priority:f.get("priority"),type:f.get("type"),notes:f.get("notes"),done:old?.done||false};
+ if(old)tasks=tasks.map(x=>x.id===id?item:x);else tasks.push(item);
+ saveAll();closeModal();renderTasks();
 }
-function editTask(id){openTask(id)}
-function toggleTask(id){
-let t=tasks.find(x=>x.id===id);if(!t)return;
-t.done=!t.done;t.completedAt=t.done?new Date().toISOString():null;save();renderTasks();toast(t.done?'Task completed':'Task reopened');
-}
-function deleteTask(id){
-if(!confirm('Delete this task?'))return;
-tasks=tasks.filter(t=>t.id!==id);save();renderTasks();toast('Task deleted');
-}
-$('taskForm').onsubmit=e=>{
-e.preventDefault();let id=$('taskId').value;
-let d={title:$('taskTitle').value.trim(),subjectId:$('taskSubject').value,priority:$('taskPriority').value,session:$('taskSession').value,date:$('taskDate').value,duration:$('taskDuration').value,notes:$('taskNotes').value.trim()};
-if(id)Object.assign(tasks.find(t=>t.id===id),d);
-else tasks.push({id:uid(),...d,done:false});
-save();closeSheet('taskOverlay');renderTasks();toast('Task saved');
-};
-function openSubject(id){
-$('subjectForm').reset();$('subjectId').value='';$('subjectHeading').textContent='Add subject';
-if(id){let s=subjects.find(x=>x.id===id);if(!s)return;$('subjectId').value=id;$('subjectName').value=s.name;$('subjectDescription').value=s.description||'';$('subjectHeading').textContent='Edit subject'}
-openSheet('subjectOverlay');
-}
-$('subjectForm').onsubmit=e=>{
-e.preventDefault();let id=$('subjectId').value,d={name:$('subjectName').value.trim(),description:$('subjectDescription').value.trim()};
-if(id)Object.assign(subjects.find(s=>s.id===id),d);else subjects.push({id:uid(),...d});
-save();closeSheet('subjectOverlay');renderSubjects();updateSelects();toast('Subject saved');
-};
+function toggleTask(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveAll();renderTasks();}
+function deleteTask(id){if(confirm("Delete this task?")){tasks=tasks.filter(t=>t.id!==id);saveAll();renderTasks();}}
+
 function renderSubjects(){
-let q=$('subjectSearch').value.toLowerCase();
-let list=subjects.filter(s=>(s.name+' '+s.description).toLowerCase().includes(q));
-$('subjectList').innerHTML=list.length?list.map(s=>`
-<div class="card subjectRow"><div class="subjectIcon">${esc(s.name.slice(0,2).toUpperCase())}</div>
-<div class="grow"><div class="subjectName">${esc(s.name)}</div><div class="subjectInfo">${esc(s.description||'')} · ${tasks.filter(t=>t.subjectId===s.id).length} tasks</div></div>
-<button class="btn light" onclick="openSubject('${s.id}')">Edit</button>
-<button class="btn ghost" onclick="removeSubject('${s.id}')">×</button></div>`).join(''):'<div class="empty"><b>No subjects yet</b>Add your courses and modules here.</div>';
+ $("subjectCount").textContent=subjects.length+" subjects";
+ $("subjectList").innerHTML=subjects.length?subjects.map(s=>`
+ <div class="subjectrow"><div class="row"><strong>${esc(s.name)}</strong><div class="actions"><button class="btn light small" onclick="openSubject('${s.id}')">Edit</button><button class="btn danger small" onclick="deleteSubject('${s.id}')">×</button></div></div><div class="muted" style="margin-top:5px">${esc(s.description||"")}</div></div>`).join(""):'<div class="empty">No subjects added yet.</div>';
 }
-function removeSubject(id){
-if(!confirm('Delete this subject?'))return;
-subjects=subjects.filter(s=>s.id!==id);
-tasks.forEach(t=>{if(t.subjectId===id)t.subjectId=''});
-journal.forEach(j=>{if(j.subjectId===id)j.subjectId=''});
-save();renderSubjects();updateSelects();
+function openSubject(id){
+ const s=subjects.find(x=>x.id===id)||{};
+ showModal(id?"Edit subject":"Add subject",`<form onsubmit="saveSubject(event,'${id||""}')"><div class="field"><label>Subject name</label><input name="name" required value="${esc(s.name||"")}"></div><div class="field"><label>Description</label><textarea name="description">${esc(s.description||"")}</textarea></div><button class="btn full">Save subject</button></form>`);
+}
+function saveSubject(e,id){e.preventDefault();const f=new FormData(e.target),item={id:id||uid(),name:f.get("name"),description:f.get("description")};if(id)subjects=subjects.map(s=>s.id===id?item:s);else subjects.push(item);saveAll();closeModal();renderSubjects();}
+function deleteSubject(id){if(confirm("Delete this subject?")){subjects=subjects.filter(s=>s.id!==id);saveAll();renderSubjects();}}
+
+function renderJournal(){
+ $("journalList").innerHTML=journal.length?journal.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(j=>`
+ <div class="card"><div class="row"><strong>${esc(j.title||"Study reflection")}</strong><span class="muted">${prettyDate(j.date)}</span></div>
+ ${j.takeaway?`<p class="notice"><b>Takeaway:</b> ${esc(j.takeaway)}</p>`:""}
+ ${j.hurdle?`<p class="notice"><b>Hurdle:</b> ${esc(j.hurdle)}</p>`:""}
+ ${j.win?`<p class="notice"><b>Win:</b> ${esc(j.win)}</p>`:""}
+ <div class="row"><span></span><button class="btn light small" onclick="openJournal('${j.id}')">Edit</button><button class="btn danger small" onclick="deleteJournal('${j.id}')">Delete</button></div></div>`).join(""):'<div class="card empty">Your study reflections will appear here.</div>';
 }
 function openJournal(id){
-$('journalForm').reset();$('journalId').value='';$('journalHeading').textContent='New study entry';updateSelects();
-if(id){let j=journal.find(x=>x.id===id);if(!j)return;$('journalId').value=id;$('journalType').value=j.type;$('journalTitle').value=j.title;$('journalBody').value=j.body;$('journalSubject').value=j.subjectId||'';$('journalHeading').textContent='Edit study entry'}
-openSheet('journalOverlay');
+ const j=journal.find(x=>x.id===id)||{};
+ showModal(id?"Edit study log":"New study log",`<form onsubmit="saveJournal(event,'${id||""}')">
+ <div class="field"><label>Date</label><input name="date" type="date" value="${j.date||dateKey()}"></div>
+ <div class="field"><label>Title</label><input name="title" value="${esc(j.title||"")}" placeholder="What did you work on?"></div>
+ <div class="field"><label>Key takeaway</label><textarea name="takeaway">${esc(j.takeaway||"")}</textarea></div>
+ <div class="field"><label>Hurdle / area to improve</label><textarea name="hurdle">${esc(j.hurdle||"")}</textarea></div>
+ <div class="field"><label>Win / milestone</label><textarea name="win">${esc(j.win||"")}</textarea></div>
+ <button class="btn full">Save reflection</button></form>`);
 }
-$('journalForm').onsubmit=e=>{
-e.preventDefault();let id=$('journalId').value;
-let d={type:$('journalType').value,title:$('journalTitle').value.trim(),body:$('journalBody').value.trim(),subjectId:$('journalSubject').value};
-if(id)Object.assign(journal.find(j=>j.id===id),d);else journal.unshift({id:uid(),...d,createdAt:new Date().toISOString()});
-save();closeSheet('journalOverlay');renderJournal();toast('Journal saved');
-};
-function renderJournal(){
-let list=journal.filter(j=>journalFilter==='all'||j.type===journalFilter);
-$('journalList').innerHTML=list.length?list.map(j=>`
-<div class="card journal ${j.type}">
-<div class="jtype">${j.type==='win'?'Win / milestone':j.type==='hurdle'?'Hurdle / challenge':'Key takeaway'}</div>
-${j.title?`<div class="topicTitle" style="margin-top:7px">${esc(j.title)}</div>`:''}
-<div class="jbody">${esc(j.body)}</div>
-<div class="subtext">${esc(subjectName(j.subjectId))} · ${dateLabel((j.createdAt||today()).slice(0,10))}</div>
-<button class="btn ghost" onclick="openJournal('${j.id}')">Edit</button>
-<button class="btn ghost" onclick="removeJournal('${j.id}')">Delete</button>
-</div>`).join(''):'<div class="empty"><b>Your study journal is empty</b>Record your hurdles, takeaways and achievements.</div>';
-}
-function removeJournal(id){if(!confirm('Delete this entry?'))return;journal=journal.filter(j=>j.id!==id);save();renderJournal()}
-function openTopic(id){
-$('topicForm').reset();$('topicId').value='';$('topicHeading').textContent='Add syllabus topic';
-if(id){let t=topics.find(x=>x.id===id);if(!t)return;
-$('topicId').value=id;$('topicName').value=t.name;$('topicDescription').value=t.description||'';
-$('topicStatus').value=t.status;$('topicLaw').value=t.law||'';$('topicCases').value=t.cases||'';
-$('topicRules').value=t.rules||'';$('topicApplication').value=t.application||'';
-$('topicQuestions').value=t.questions||'';$('topicWeakness').value=t.weakness||'';
-$('topicHeading').textContent='Edit syllabus topic';
-}
-openSheet('topicOverlay');
-}
-$('topicForm').onsubmit=e=>{
-e.preventDefault();let id=$('topicId').value;
-let d={name:$('topicName').value.trim(),description:$('topicDescription').value.trim(),status:$('topicStatus').value,law:$('topicLaw').value.trim(),cases:$('topicCases').value.trim(),rules:$('topicRules').value.trim(),application:$('topicApplication').value.trim(),questions:$('topicQuestions').value.trim(),weakness:$('topicWeakness').value.trim()};
-if(id)Object.assign(topics.find(t=>t.id===id),d);else topics.push({id:uid(),...d,createdAt:new Date().toISOString()});
-save();closeSheet('topicOverlay');renderTopics();toast('Topic saved');
-};
+function saveJournal(e,id){e.preventDefault();const f=new FormData(e.target),item={id:id||uid(),date:f.get("date"),title:f.get("title"),takeaway:f.get("takeaway"),hurdle:f.get("hurdle"),win:f.get("win")};if(id)journal=journal.map(x=>x.id===id?item:x);else journal.push(item);saveAll();closeModal();renderJournal();}
+function deleteJournal(id){if(confirm("Delete this reflection?")){journal=journal.filter(x=>x.id!==id);saveAll();renderJournal();}}
+
 function renderTopics(){
-let list=topics.filter(t=>topicFilter==='all'||t.status===topicFilter);
-let ready=topics.filter(t=>t.status==='Exam-ready').length;
-let p=topics.length?Math.round(ready/topics.length*100):0;
-$('topicTotal').textContent=topics.length;$('topicReady').textContent=ready;$('topicPercent').textContent=p+'%';$('topicBar').style.width=p+'%';
-$('topicList').innerHTML=list.length?list.map(t=>`
-<div class="card">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-<div class="grow"><div class="topicTitle">${esc(t.name)}</div><div class="topicMeta">${esc(t.description||'No description')}</div></div>
-<span class="status ${t.status==='Studying'?'studying':t.status.startsWith('Covered')?'covered':t.status==='Exam-ready'?'ready':''}">${esc(t.status)}</span>
-</div>
-<div class="topicActions">
-<button onclick="openTopic('${t.id}')">Edit topic & authorities</button>
-<button onclick="cycleTopic('${t.id}')">Next status →</button>
-<button onclick="removeTopic('${t.id}')">Delete</button>
-</div>
-${t.weakness?`<div class="subtext" style="margin-top:9px">Weakness: ${esc(t.weakness)}</div>`:''}
-</div>`).join(''):'<div class="empty"><b>No syllabus topics added</b>Upload or consult your official syllabus, then add its topics here.</div>';
+ const q=($("topicSearch")?.value||"").toLowerCase();
+ const visible=topics.filter(t=>!t.section&&(topicFilter==="All"||t.status===topicFilter)&&(`${t.id} ${t.title}`).toLowerCase().includes(q));
+ const count=topics.filter(t=>!t.section).length;
+ const ready=topics.filter(t=>!t.section&&t.status==="Exam-ready").length;
+ $("topicSummary").textContent=`${ready} of ${count} subtopics marked exam-ready`;
+ $("topicProgress").style.width=(count?ready/count*100:0)+"%";
+ $("topicList").innerHTML=visible.length?visible.map(t=>`
+ <div class="topicrow">
+ <div class="topic-code">${esc(t.id)}</div><div class="topic-title">${esc(t.title)}</div>
+ <div class="topic-actions"><span class="status ${statusClass(t.status)}">${esc(t.status)}</span><button class="btn light small" onclick="openTopic('${t.id}')">Open tracker</button></div>
+ </div>`).join(""):'<div class="empty">No matching topics.</div>';
 }
-function cycleTopic(id){
-let t=topics.find(x=>x.id===id);if(!t)return;
-let states=['Not started','Studying','Covered — needs revision','Exam-ready'];
-t.status=states[(states.indexOf(t.status)+1)%states.length];save();renderTopics();toast('Topic status updated');
+function statusClass(s){return s==="Studying"?"studying":s==="Covered — needs revision"?"covered":s==="Exam-ready"?"ready":"not";}
+$("topicFilters").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-filter]");if(!b)return;
+ topicFilter=b.dataset.filter;
+ $("topicFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+ renderTopics();
+});
+function openTopic(id){
+ const t=topics.find(x=>x.id===id)||{id:"",title:"",status:"Not started",details:{}};
+ if(t.section)return;
+ const d=t.details||{};
+ showModal(id?"Topic study record":"Add syllabus topic",`
+ <form onsubmit="saveTopic(event,'${id||""}')">
+ <div class="grid2">
+ <div class="field"><label>Topic code</label><input name="code" value="${esc(t.id)}" required></div>
+ <div class="field"><label>Status</label><select name="status">${["Not started","Studying","Covered — needs revision","Exam-ready"].map(x=>`<option ${x===t.status?"selected":""}>${x}</option>`).join("")}</select></div>
+ </div>
+ <div class="field"><label>Topic / subtopic</label><input name="title" value="${esc(t.title)}" required></div>
+ <div class="field"><label>Relevant legislation</label><textarea name="law">${esc(d.law||"")}</textarea></div>
+ <div class="field"><label>Important cases</label><textarea name="cases">${esc(d.cases||"")}</textarea></div>
+ <div class="field"><label>Professional rules / principles</label><textarea name="rules">${esc(d.rules||"")}</textarea></div>
+ <div class="field"><label>Practical application</label><textarea name="application">${esc(d.application||"")}</textarea></div>
+ <div class="field"><label>Examination questions</label><textarea name="questions">${esc(d.questions||"")}</textarea></div>
+ <div class="field"><label>Weaknesses / points to revisit</label><textarea name="weaknesses">${esc(d.weaknesses||"")}</textarea></div>
+ <button class="btn full">Save topic record</button>
+ </form>
+ ${id?'<button class="btn danger full" style="margin-top:9px" onclick="deleteTopic(\\''+id+'\\')">Delete topic</button>':""}`);
 }
-function removeTopic(id){if(!confirm('Delete this topic?'))return;topics=topics.filter(t=>t.id!==id);save();renderTopics()}
-function addSuggestedTopics(){
-let names=['Relationship with the Court','Prosecuting fairly','Potential conflicts of interest'];
-let added=0;
-names.forEach(name=>{if(!topics.some(t=>t.name.toLowerCase()===name.toLowerCase())){topics.push({id:uid(),name,description:'Previously discussed topic — confirm against official syllabus',status:'Not started'});added++}});
-save();renderTopics();toast(added+' topics added');
+function saveTopic(e,id){
+ e.preventDefault();const f=new FormData(e.target);
+ const item={id:f.get("code"),title:f.get("title"),status:f.get("status"),section:false,details:{law:f.get("law"),cases:f.get("cases"),rules:f.get("rules"),application:f.get("application"),questions:f.get("questions"),weaknesses:f.get("weaknesses")}};
+ if(id){const index=topics.findIndex(x=>x.id===id);if(index>=0)topics[index]=item;}
+ else topics.push(item);
+ saveAll();closeModal();renderTopics();
 }
-function renderAll(){updateSelects();renderTasks();renderSubjects();renderJournal();renderTopics()}
-Object.assign(window,{tab,openTask,editTask,toggleTask,deleteTask,openSubject,removeSubject,openJournal,removeJournal,openTopic,cycleTopic,removeTopic,addSuggestedTopics,closeSheet});
+function deleteTopic(id){if(confirm("Delete this topic from your tracker?")){topics=topics.filter(x=>x.id!==id);saveAll();closeModal();renderTopics();}}
+
+function showModal(title,body){$("modalTitle").textContent=title;$("modalBody").innerHTML=body;$("modal").classList.add("show");}
+function closeModal(){$("modal").classList.remove("show");}
+function startTimer(){if(timerInterval)return;timerInterval=setInterval(()=>{timerSeconds--;if(timerSeconds<=0){pauseTimer();alert("Focus session complete. Take a short break.");}updateClock();},1000);}
+function pauseTimer(){clearInterval(timerInterval);timerInterval=null;}
+function resetTimer(){pauseTimer();timerSeconds=1500;updateClock();}
+function updateClock(){$("focusClock").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0");}
+
 renderAll();
 </script>
 </body>
