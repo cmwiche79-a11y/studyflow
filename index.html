@@ -322,6 +322,135 @@ function load(key,fallback=[]){
 try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}
 }
 let tasks=load(K.tasks),subjects=load(K.subjects),journal=load(K.journal),topics=load(K.topics),settings=load(K.settings,{});
+
+// ZIALE syllabus transcribed from the supplied screenshots.
+// Original headings, numbering and editorial notes are retained.
+const ZIALE_SYLLABUS = [
+  ['1.1','Introduction to the Legal Profession',[
+    ['1.1.1','Evolution of the Legal Profession.'],
+    ['1.1.2','Characteristics of a Profession.'],
+    ['1.1.3','What is Law Practice?'],
+    ['1.1.4','Regulation of Law Practice in Zambia.'],
+    ['1.1.5','The Law Association of Zambia.'],
+    ['1.1.6','Precedence at the Bar.'],
+    ['1.1.7','Council of The Law Association of Zambia.'],
+    ['1.1.8','Legal Practitioners Committee.'],
+    ['1.1.9','Disciplinary Committee.']
+  ]],
+  ['1.2','The Lawyer-Client Relationship',[
+    ['1.2.1','Who is the client?'],
+    ['1.2.2','First interview with the client.'],
+    ['1.2.3','Maintaining contact with the client.'],
+    ['1.2.4','Nature of a retainer and when it can be terminated.'],
+    ['1.2.5','Adhering to instructions - Letter of demand'],
+    ['1.2.6','Overriding ethical obligations.'],
+    ['1.2.7','Independence from client.'],
+    ['1.2.8','Confidentiality.'],
+    ['1.2.9','What do you do when client tells you he/she is guilty?'],
+    ['1.2.10','Legal Professional Privilege.'],
+    ['1.2.11','Conflict of interest.'],
+    ['1.2.12','Precautions against negligence.'],
+    ['1.2.13','Costs.'],
+    ['1.2.14','Attorney’s lien.'],
+    ['1.2.15','Sexual relationship with the client.'],
+    ['1.2.16','Summary of lawyer’s duties to client.']
+  ]],
+  ['1.3','Relationship with Other Practitioners',[
+    ['1.3.1','Duty to fellow practitioners.'],
+    ['1.3.2','Communication with another practitioner’s client or witness.'],
+    ['1.3.3','Duty to attempt excuria settlements on trite law']
+  ]],
+  ['1.4','The Lawyer and Alternative Dispute Resolution Mechanisms',[
+    ['1.3.1','Conducting negotiations.'],
+    ['1.3.2','Alternative Dispute Resolution Procedures.'],
+    ['1.3.3','Role of Counsel in Alternative Dispute Resolution.']
+  ]],
+  ['1.4','Relationship with the Court',[
+    ['1.4.1','Conduct in Court.'],
+    ['1.4.2','Relationship with Judges and Magistrates.'],
+    ['1.4.3','Contempt of Court.'],
+    ['1.4.4','Conducting a case.'],
+    ['1.4.5','Court etiquette'],
+    ['1.4.6','Summary of Counsels duties to the Court'],
+    ['1.4.7','Fidelity to the Law']
+  ]],
+  ['1.5','Relationship with the Profession and the Community',[
+    ['1.5.1','Duty to Profession and Community.'],
+    ['1.5.2','Assisting the Disadvantaged (Pro bono)'],
+    ['1.5.3','Types of unprofessional conduct.']
+  ]],
+  ['1.6','Mistakes and Misapprehensions',[
+    ['1.6.1','Learning from mistakes.'],
+    ['1.6.2','General mistakes and misapprehensions.'],
+    ['1.6.3','Common mistakes in property matters.'],
+    ['1.6.4','Common mistakes in litigation matters.'],
+    ['1.6.5','Common mistakes in commercial matters.'],
+    ['1.6.6','A Summary of Ethical Scenarios in the legal profession: inflated experience at the Bar, Creative Bills, Client’s request, Missing Data, Unethical conduct of fellow Counsel, Predicting legal outcome of Client’s case, Questionable Gifts from client, Altered court files, Handling Pressure from the Bench etc']
+  ]],
+  ['1.7','Practice Management',[
+    ['1.7.1','Importance of Practice Management.'],
+    ['1.7.2','Prioritising.'],
+    ['1.7.3','File Management.'],
+    ['1.7.4','Legal Research.'],
+    ['1.7.5','Advertising.'],
+    ['1.7.6','The Ethical Side of Lawyer’s']
+  ]],
+  ['1.8','Working in the Law',[
+    ['1.8.1','Career options.'],
+    ['1.8.2','Working as Advocate in Private Practice.'],
+    ['1.8.3','Working as In-House Corporate Counsel.'],
+    ['1.8.4','Working as an In-House Government Lawyer. –Role of a Prosecutor etc'],
+    ['1.8.5','(clarify if this should be taught in a legal practice course)/Working on the Bench.'],
+    ['1.8.6','(Highlight what will be taught) (Highlight what will be taught)'],
+    ['1.8.7','Mental Health, Substance Abuse and Realities of Modern Practice.'],
+    ['1.8.8','Issues in law practice: morality and the law, law and religion, computerised billing, lawyers and foreign legal services-ethical issues']
+  ]],
+  ['1.9','Institutions for Regulating the Legal Profession in Zambia.',[
+    ['1.9.1','Judicial Complaints Commission:'],
+    ['1.9.2','Jurisdiction,'],
+    ['1.9.3','procedure,'],
+    ['1.9.4','representation'],
+    ['1.9.5','Powers'],
+    ['1.9.6','(Tribunals no longer valid, Please Justify if we may still need to include the topic). Instead we have Judicial Service Commission The Legal Practitioners Committee'],
+    ['1.9.6.1','Procedure'],
+    ['1.9.6.2','Representation'],
+    ['1.9.6.3','Powers'],
+    ['1.9.7','The Disciplinary Committee'],
+    ['1.9.7.1','Procedure,'],
+    ['1.9.7.2','Representation and'],
+    ['1.9.7.3','Powers of DC'],
+    ['1.9.7.4','Striking off the Roll, Restoration and the current Judicial stance']
+  ]],
+  ['1.10','Leaving the Law',[]]
+];
+
+function seedZialeSyllabus(){
+  // Merge the official syllabus into the tracker without replacing user-created records.
+  const now=new Date().toISOString();
+  let added=0;
+  const exists=(id,name)=>topics.some(t=>t.id===id||String(t.name||'').trim().toLowerCase()===name.trim().toLowerCase());
+  ZIALE_SYLLABUS.forEach(([sectionCode,sectionName,items])=>{
+    const headingName=sectionCode+' '+sectionName;
+    const headingId='ziale-'+sectionCode.replace(/[^0-9]/g,'')+'-'+sectionName.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    if(!exists(headingId,headingName)){
+      topics.push({id:headingId,name:headingName,description:'Official syllabus heading',status:'Not started',law:'',cases:'',rules:'',application:'',questions:'',weakness:'',createdAt:now});
+      added++;
+    }
+    items.forEach(([code,name],index)=>{
+      const topicName=code+' '+name;
+      const topicId='ziale-'+sectionCode.replace(/[^0-9]/g,'')+'-'+index+'-'+code.replace(/[^0-9]/g,'');
+      if(!exists(topicId,topicName)){
+        topics.push({id:topicId,name:topicName,description:'Under '+sectionCode+' '+sectionName,status:'Not started',law:'',cases:'',rules:'',application:'',questions:'',weakness:'',createdAt:now});
+        added++;
+      }
+    });
+  });
+  if(added){
+    localStorage.setItem(K.topics,JSON.stringify(topics));
+    console.info('StudyFlow: '+added+' ZIALE syllabus records added.');
+  }
+}
+
 let taskFilter='all',journalFilter='all',topicFilter='all';
 function save(){
 try{
@@ -509,6 +638,7 @@ save();renderTopics();toast(added+' topics added');
 }
 function renderAll(){updateSelects();renderTasks();renderSubjects();renderJournal();renderTopics()}
 Object.assign(window,{tab,openTask,editTask,toggleTask,deleteTask,openSubject,removeSubject,openJournal,removeJournal,openTopic,cycleTopic,removeTopic,addSuggestedTopics,closeSheet});
+seedZialeSyllabus();
 renderAll();
 </script>
 </body>
