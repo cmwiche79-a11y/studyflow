@@ -20,7 +20,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .hero h2{font-size:30px;margin:9px 0 2px}
 .hero p{font-size:12px;opacity:.85;margin:5px 0}
 .progress{height:7px;background:#ffffff40;border-radius:20px;margin-top:13px;overflow:hidden}
-.progress i{display:block;height:100%;background:white;width:0}
+.progress i{display:block;height:100%;background:white;width:0;transition:width .25s}
 .herofoot{display:flex;justify-content:space-between;margin-top:12px;font-size:11px}
 .section{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 11px}
 .section h2{font-size:15px;margin:0}
@@ -30,6 +30,7 @@ button{cursor:pointer}
 .btn.light{background:var(--soft);color:var(--darkblue)}
 .btn.danger{background:#fef2f2;color:var(--red)}
 .btn.ghost{background:transparent;color:var(--muted);padding:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:9px}
 .filters{display:flex;gap:7px;overflow:auto;margin-bottom:10px}
 .chip{border:1px solid var(--line);border-radius:30px;background:white;color:var(--muted);padding:7px 11px;font-size:11px;white-space:nowrap}
@@ -74,7 +75,7 @@ button{cursor:pointer}
 .stageDesc{font-size:10px;color:var(--muted);margin-top:3px}
 .topicTitle{font-size:13px;font-weight:800}
 .topicMeta{font-size:10px;color:var(--muted);margin-top:5px}
-.status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#f1f5f9;color:#475569}
+.status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#f1f5f9;color:#475569;white-space:nowrap}
 .status.studying{background:#eff6ff;color:#2563eb}
 .status.covered{background:#fffbeb;color:#b45309}
 .status.ready{background:#ecfdf5;color:#047857}
@@ -113,8 +114,6 @@ a{color:var(--blue)}
 .readiness label{display:flex;gap:7px;align-items:flex-start;font-size:11px;font-weight:600;color:#475569}
 .readiness input{width:auto;margin:1px 0;accent-color:var(--blue)}
 .reviewDue{border-left:3px solid var(--amber)}
-@media(max-width:380px){.commandGrid{grid-template-columns:1fr 1fr}.readiness{grid-template-columns:1fr}}
-@media(min-width:600px){body{padding:20px 0}.app{border-radius:20px;box-shadow:0 10px 40px #0f172a0c}.bottom{bottom:20px;border-radius:0 0 20px 20px}}
 .lpqeHomeGrid{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 18px}
 .lpqeLaunch{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text)}
 .lpqeLaunch:active{transform:scale(.99)}
@@ -127,6 +126,25 @@ a{color:var(--blue)}
 .viewBack{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:800;padding:7px 0 12px}
 .viewHeading{font-size:19px;font-weight:850;margin:0 0 4px}
 .viewIntro{font-size:11px;color:var(--muted);margin-bottom:14px}
+
+/* Actual study session timer */
+.timerCard{border:1px solid #bfdbfe;background:linear-gradient(145deg,#fff,#eff6ff)}
+.timerDisplay{font-size:42px;font-weight:900;letter-spacing:-1.5px;color:var(--blue);font-variant-numeric:tabular-nums;margin:9px 0}
+.timerStatus{font-size:11px;color:var(--muted)}
+.timerDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:5px}
+.timerDot.running{background:var(--green);box-shadow:0 0 0 4px #05966920}
+.timerActions{display:flex;gap:8px;margin-top:13px}
+.timerActions button{flex:1}
+.sessionStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sessionStat{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:10px}
+.sessionStat strong{display:block;font-size:17px;color:var(--blue);margin-top:4px}
+.sessionStat small{font-size:9px;color:var(--muted)}
+.sessionRow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sessionRow:last-child{border-bottom:0}
+.sessionRow strong{font-size:12px}
+.sessionRow small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+@media(max-width:380px){.commandGrid{grid-template-columns:1fr 1fr}.readiness{grid-template-columns:1fr}.timerDisplay{font-size:36px}}
+@media(min-width:600px){body{padding:20px 0}.app{border-radius:20px;box-shadow:0 10px 40px #0f172a0c}.bottom{bottom:20px;border-radius:0 0 20px 20px}}
 </style>
 </head>
 <body>
@@ -136,6 +154,9 @@ a{color:var(--blue)}
 <div class="saved">● Saved locally</div>
 </header>
 
+<!-- TODAY -->
+<section class="tabs active" id="tab-today">
+
 <div class="hero">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
 <small id="heroLabel">YOUR CURRENT PREPARATION STAGE</small>
@@ -144,27 +165,78 @@ a{color:var(--blue)}
 <h2 id="heroStage" style="font-size:22px;line-height:1.2;margin:10px 0 4px">Complete syllabus coverage</h2>
 <p id="heroStageDates">Day 1 of 60 · 3 December 2026 – 31 January 2027</p>
 <div class="progress"><i id="heroStageBar"></i></div>
-<div class="herofoot"><span id="heroStageDay">Day 1 of 131</span><strong id="heroStagePercent">1% of programme</strong></div>
+<div class="herofoot"><span id="heroStageDay">Day 1 of 131</span><strong id="heroStagePercent">1% of stage</strong></div>
 <div style="border-top:1px solid #ffffff40;margin-top:13px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
 <div><small style="font-size:9px">TODAY'S TASKS</small><div id="heroScore" style="font-size:19px;font-weight:850;margin-top:4px">0 / 0</div><p id="heroText" style="font-size:10px;margin:3px 0 0">Start with one task.</p></div>
-<div><small style="font-size:9px">STUDY TARGET</small><div id="heroStudyHours" style="font-size:19px;font-weight:850;margin-top:4px">0 / 6 hrs</div><p id="heroLeft" style="font-size:10px;margin:3px 0 0">6 hours remaining</p></div>
+<div><small style="font-size:9px">ACTUAL STUDY TIME</small><div id="heroStudyHours" style="font-size:19px;font-weight:850;margin-top:4px">0 / 6 hrs</div><p id="heroLeft" style="font-size:10px;margin:3px 0 0">6 hours remaining</p></div>
 </div>
 </div>
 
-<!-- TODAY -->
-<section class="tabs active" id="tab-today">
+<div class="section">
+<div><h2>Study session</h2><div class="subtext">Record the time you actually spend studying</div></div>
+<span class="status studying" id="timerStatusBadge">Ready</span>
+</div>
+<div class="card timerCard">
+<div class="timerStatus"><span class="timerDot" id="timerDot"></span><span id="timerStatusText">No active study session</span></div>
+<div class="timerDisplay" id="timerDisplay">00:00:00</div>
+<div class="field">
+<label>WHAT ARE YOU STUDYING?</label>
+<select id="sessionTopic">
+<option value="">Select an Ethics topic (optional)</option>
+</select>
+</div>
+<div class="field">
+<label>SESSION TYPE</label>
+<select id="sessionType">
+<option>New syllabus content</option>
+<option>Revision</option>
+<option>Cases, legislation and rules</option>
+<option>Practice questions</option>
+<option>Past paper</option>
+<option>Other</option>
+</select>
+</div>
+<div class="timerActions" id="timerStartActions">
+<button class="btn" onclick="startSession()">▶ Start studying</button>
+</div>
+<div class="timerActions" id="timerRunningActions" style="display:none">
+<button class="btn light" onclick="pauseSession()">Ⅱ Pause</button>
+<button class="btn" onclick="finishSession()">✓ Finish session</button>
+</div>
+<div class="timerActions" id="timerPausedActions" style="display:none">
+<button class="btn" onclick="resumeSession()">▶ Resume</button>
+<button class="btn light" onclick="finishSession()">Finish session</button>
+</div>
+<div class="subtext" style="line-height:1.5;margin-top:11px">Only time while the timer is running counts. Pausing excludes breaks. Your session is saved automatically if you close or reload the app.</div>
+</div>
+
+<div class="section"><h2>Today's study performance</h2></div>
+<div class="card">
+<div class="sessionStats">
+<div class="sessionStat"><small>ACTUAL STUDY TIME</small><strong id="todayActualHours">0h 00m</strong></div>
+<div class="sessionStat"><small>SESSIONS</small><strong id="todaySessionCount">0</strong></div>
+<div class="sessionStat"><small>DAILY TARGET</small><strong id="todayTargetPercent">0%</strong></div>
+</div>
+<div class="progress" style="background:#e2e8f0"><i id="todayActualBar" style="background:var(--blue)"></i></div>
+<div class="subtext" id="todayTargetText">360 minutes remaining to reach your daily target.</div>
+</div>
+
 <div class="section">
 <div><h2>Today's study queue</h2><div class="subtext" id="todayDate"></div></div>
 <button class="btn" onclick="openTask()">＋ Add task</button>
 </div>
 <div class="filters">
-<button class="chip active" onclick="taskFilter='all';renderTasks()">All</button>
-<button class="chip" onclick="taskFilter='open';renderTasks()">To do</button>
-<button class="chip" onclick="taskFilter='done';renderTasks()">Completed</button>
+<button class="chip active" onclick="setTaskFilter('all',this)">All</button>
+<button class="chip" onclick="setTaskFilter('open',this)">To do</button>
+<button class="chip" onclick="setTaskFilter('done',this)">Completed</button>
 </div>
 <div id="taskList"></div>
-<div class="section"><h2>Quick study log</h2><button class="btn light" onclick="openJournal()">＋ Entry</button></div>
-<div class="card"><div class="subtext">Record a hurdle, a key takeaway or a milestone from today's study.</div></div>
+
+<div class="section"><h2>Today's study sessions</h2></div>
+<div class="card" id="todaySessionsList"><div class="subtext">Your completed study sessions will appear here.</div></div>
+
+<div class="section"><h2>Quick study reflection</h2><button class="btn light" onclick="openJournal()">＋ Entry</button></div>
+<div class="card"><div class="subtext">Record a hurdle, key takeaway or milestone. You can also add a reflection when finishing a timed study session.</div></div>
 </section>
 
 <!-- SUBJECTS -->
@@ -178,10 +250,10 @@ a{color:var(--blue)}
 <section class="tabs" id="tab-journal">
 <div class="section"><div><h2>Study journal</h2><div class="subtext">Hurdles, takeaways and wins</div></div><button class="btn" onclick="openJournal()">＋ Entry</button></div>
 <div class="filters">
-<button class="chip active" onclick="journalFilter='all';renderJournal()">All</button>
-<button class="chip" onclick="journalFilter='hurdle';renderJournal()">Hurdles</button>
-<button class="chip" onclick="journalFilter='takeaway';renderJournal()">Takeaways</button>
-<button class="chip" onclick="journalFilter='win';renderJournal()">Wins</button>
+<button class="chip active" onclick="setJournalFilter('all',this)">All</button>
+<button class="chip" onclick="setJournalFilter('hurdle',this)">Hurdles</button>
+<button class="chip" onclick="setJournalFilter('takeaway',this)">Takeaways</button>
+<button class="chip" onclick="setJournalFilter('win',this)">Wins</button>
 </div>
 <div id="journalList"></div>
 </section>
@@ -215,7 +287,7 @@ a{color:var(--blue)}
 <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
 <div class="stage"><span class="stageNo">3</span><div><div class="stageName">Past-paper practice</div><div class="stageDesc">Apply legal principles to examination questions</div></div></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-<div class="stage"><span class="stageNo">4</span><div><div class="stageName">Final examination preparation</div><div class="stageDesc">Test readiness and address weaknesses</div></div></div>
+<div class="stage"><span class="stageNo">4</span><div><div class="stageName">Final examination preparation</div><div class="stageDesc">Test readiness and examination technique</div></div></div>
 </div>
 
 <div class="lpqeView" id="lpqeCommandView">
@@ -232,10 +304,8 @@ a{color:var(--blue)}
 <div class="herofoot" style="color:var(--muted)"><span id="elapsedLabel">Day 1 of 131</span><strong id="phaseDaysLabel">60-day phase</strong></div>
 <div class="subtext" id="phaseGuidance" style="line-height:1.5;margin-top:10px">Complete the syllabus systematically.</div>
 </div>
-
 <div class="section"><h2>Preparation milestones</h2></div>
 <div class="card" id="phaseMilestones"></div>
-
 <div class="section"><h2>Daily study allocation</h2></div>
 <div class="card">
 <div class="commandGrid">
@@ -247,15 +317,13 @@ a{color:var(--blue)}
 <div class="allocation"><span id="allocationRevisionLabel">Revision of previous topics</span><strong id="allocationRevision">1 hour</strong></div>
 <div class="allocation"><span id="allocationLawLabel">Cases, legislation and rules</span><strong id="allocationLaw">1 hour</strong></div>
 <div class="allocation"><span id="allocationQuestionsLabel">Examination questions</span><strong id="allocationQuestions">1 hour</strong></div>
-<div class="subtext" style="line-height:1.5;margin-top:8px">Completed study time is calculated from the duration of tasks you mark complete today. Add a duration to each task for accurate tracking.</div>
+<div class="subtext" style="line-height:1.5;margin-top:8px">This figure is calculated from completed timer sessions. Task durations are planning estimates and are not counted as actual study time.</div>
 </div>
-
 <div class="section"><h2>Revision due</h2></div>
 <div id="revisionQueue"></div>
-
 <div class="section"><h2>Weekly performance review</h2></div>
 <div class="card">
-<div class="subtext" style="line-height:1.5">Record your weekly output. StudyFlow keeps the review history on this device.</div>
+<div class="subtext" style="line-height:1.5">Record your weekly output. Actual hours from study sessions are shown separately from your weekly review.</div>
 <div class="grid" style="margin-top:12px">
 <div class="field"><label>STUDY HOURS COMPLETED</label><input id="weeklyHours" type="number" min="0" step="0.5" placeholder="e.g. 32"></div>
 <div class="field"><label>QUESTIONS ATTEMPTED</label><input id="weeklyQuestions" type="number" min="0" placeholder="e.g. 12"></div>
@@ -265,7 +333,6 @@ a{color:var(--blue)}
 <button class="btn" onclick="saveWeeklyReview()">Save weekly review</button>
 <div id="weeklyReviewHistory" style="margin-top:12px"></div>
 </div>
-
 <div class="section"><h2>Schedule recovery</h2></div>
 <div class="card">
 <div class="commandGrid">
@@ -293,21 +360,17 @@ a{color:var(--blue)}
 </div>
 </div>
 <div class="filters">
-<button class="chip active" onclick="topicFilter='all';renderTopics()">All topics</button>
-<button class="chip" onclick="topicFilter='Not started';renderTopics()">Not started</button>
-<button class="chip" onclick="topicFilter='Studying';renderTopics()">Studying</button>
-<button class="chip" onclick="topicFilter='Covered — needs revision';renderTopics()">Covered</button>
-<button class="chip" onclick="topicFilter='Exam-ready';renderTopics()">Exam-ready</button>
+<button class="chip active" onclick="setTopicFilter('all',this)">All topics</button>
+<button class="chip" onclick="setTopicFilter('Not started',this)">Not started</button>
+<button class="chip" onclick="setTopicFilter('Studying',this)">Studying</button>
+<button class="chip" onclick="setTopicFilter('Covered — needs revision',this)">Covered</button>
+<button class="chip" onclick="setTopicFilter('Exam-ready',this)">Exam-ready</button>
 </div>
 <div id="topicList"></div>
 <div class="section"><h2>Previously discussed topics</h2></div>
 <div class="card">
 <div class="subtext">These are reminders from earlier study discussions, not confirmed syllabus entries.</div>
-<div style="font-size:12px;line-height:2;margin-top:8px">
-• Relationship with the Court<br>
-• Prosecuting fairly<br>
-• Potential conflicts of interest
-</div>
+<div style="font-size:12px;line-height:2;margin-top:8px">• Relationship with the Court<br>• Prosecuting fairly<br>• Potential conflicts of interest</div>
 <button class="btn light" style="margin-top:10px" onclick="addSuggestedTopics()">Add these to tracker</button>
 </div>
 <div class="section"><h2>Study target</h2></div>
@@ -327,10 +390,9 @@ a{color:var(--blue)}
 <button class="nav" data-tab="lpqe" onclick="tab('lpqe')"><b>⚖</b>LPQE 2027</button>
 </nav>
 
-<div class="overlay" id="taskOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="taskHeading">Add study task</h3><button class="close" onclick="closeSheet('taskOverlay')">×</button></div>
+<!-- TASK MODAL -->
+<div class="overlay" id="taskOverlay"><div class="sheet">
+<div class="handle"></div><div class="sheetHead"><h3 id="taskHeading">Add study task</h3><button class="close" onclick="closeSheet('taskOverlay')">×</button></div>
 <form id="taskForm">
 <input type="hidden" id="taskId">
 <div class="field"><label>STUDY TASK</label><input id="taskTitle" required placeholder="What will you study?"></div>
@@ -341,31 +403,27 @@ a{color:var(--blue)}
 </div>
 <div class="grid">
 <div class="field"><label>DATE</label><input type="date" id="taskDate" required></div>
-<div class="field"><label>DURATION (MINUTES)</label><input type="number" id="taskDuration" min="0" placeholder="Optional"></div>
+<div class="field"><label>PLANNED DURATION (MINUTES)</label><input type="number" id="taskDuration" min="0" placeholder="Optional"></div>
 </div>
 <div class="field"><label>NOTES</label><textarea id="taskNotes" placeholder="Additional details..."></textarea></div>
 <div class="actions"><button type="button" class="btn light" onclick="closeSheet('taskOverlay')">Cancel</button><button class="btn">Save task</button></div>
 </form>
-</div>
-</div>
+</div></div>
 
-<div class="overlay" id="subjectOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="subjectHeading">Add subject</h3><button class="close" onclick="closeSheet('subjectOverlay')">×</button></div>
+<!-- SUBJECT MODAL -->
+<div class="overlay" id="subjectOverlay"><div class="sheet">
+<div class="handle"></div><div class="sheetHead"><h3 id="subjectHeading">Add subject</h3><button class="close" onclick="closeSheet('subjectOverlay')">×</button></div>
 <form id="subjectForm">
 <input type="hidden" id="subjectId">
 <div class="field"><label>SUBJECT NAME</label><input id="subjectName" required placeholder="e.g. Professional Conduct and Ethics"></div>
 <div class="field"><label>DESCRIPTION</label><input id="subjectDescription" placeholder="Optional description"></div>
 <div class="actions"><button type="button" class="btn light" onclick="closeSheet('subjectOverlay')">Cancel</button><button class="btn">Save subject</button></div>
 </form>
-</div>
-</div>
+</div></div>
 
-<div class="overlay" id="journalOverlay">
-<div class="sheet">
-<div class="handle"></div>
-<div class="sheetHead"><h3 id="journalHeading">New study entry</h3><button class="close" onclick="closeSheet('journalOverlay')">×</button></div>
+<!-- JOURNAL MODAL -->
+<div class="overlay" id="journalOverlay"><div class="sheet">
+<div class="handle"></div><div class="sheetHead"><h3 id="journalHeading">New study entry</h3><button class="close" onclick="closeSheet('journalOverlay')">×</button></div>
 <form id="journalForm">
 <input type="hidden" id="journalId">
 <div class="field"><label>ENTRY TYPE</label><select id="journalType"><option value="takeaway">Key takeaway</option><option value="hurdle">Hurdle / challenge</option><option value="win">Win / milestone</option></select></div>
@@ -374,13 +432,28 @@ a{color:var(--blue)}
 <div class="field"><label>SUBJECT</label><select id="journalSubject"></select></div>
 <div class="actions"><button type="button" class="btn light" onclick="closeSheet('journalOverlay')">Cancel</button><button class="btn">Save entry</button></div>
 </form>
-</div>
-</div>
+</div></div>
 
-<div class="overlay" id="topicOverlay">
-<div class="sheet">
+<!-- SESSION REFLECTION MODAL -->
+<div class="overlay" id="sessionReflectionOverlay"><div class="sheet">
 <div class="handle"></div>
-<div class="sheetHead"><h3 id="topicHeading">Add syllabus topic</h3><button class="close" onclick="closeSheet('topicOverlay')">×</button></div>
+<div class="sheetHead"><h3>Session complete</h3><button class="close" onclick="closeSheet('sessionReflectionOverlay')">×</button></div>
+<div class="card" style="background:#eff6ff">
+<div class="subtext">Your study time has been saved.</div>
+<div id="finishedSessionDuration" style="font-size:27px;font-weight:900;color:var(--blue);margin-top:5px">00:00:00</div>
+<div id="finishedSessionTopic" class="subtext"></div>
+</div>
+<form id="sessionReflectionForm">
+<input type="hidden" id="finishedSessionId">
+<div class="field"><label>REFLECTION TYPE</label><select id="sessionReflectionType"><option value="takeaway">Key takeaway</option><option value="hurdle">Hurdle / challenge</option><option value="win">Win / milestone</option></select></div>
+<div class="field"><label>WHAT DID YOU LEARN OR WHAT NEEDS ATTENTION?</label><textarea id="sessionReflectionBody" placeholder="Record what you learned, a difficult point, or what you achieved. Optional."></textarea></div>
+<div class="actions"><button type="button" class="btn light" onclick="closeSheet('sessionReflectionOverlay')">Skip reflection</button><button class="btn">Save reflection</button></div>
+</form>
+</div></div>
+
+<!-- TOPIC MODAL -->
+<div class="overlay" id="topicOverlay"><div class="sheet">
+<div class="handle"></div><div class="sheetHead"><h3 id="topicHeading">Add syllabus topic</h3><button class="close" onclick="closeSheet('topicOverlay')">×</button></div>
 <form id="topicForm">
 <input type="hidden" id="topicId">
 <div class="field"><label>TOPIC / SUBTOPIC</label><input id="topicName" required placeholder="Enter syllabus topic"></div>
@@ -406,13 +479,13 @@ a{color:var(--blue)}
 <div class="field"><label>AREAS OF WEAKNESS</label><textarea id="topicWeakness" placeholder="What requires more work?"></textarea></div>
 <div class="actions"><button type="button" class="btn light" onclick="closeSheet('topicOverlay')">Cancel</button><button class="btn">Save topic</button></div>
 </form>
-</div>
-</div>
+</div></div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
+
 const K={
 tasks:'studyapp_tasks',
 subjects:'studyapp_subjects',
@@ -424,30 +497,38 @@ programme:'studyapp_lpqe_programme'
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>{
-let d=new Date();
+const d=new Date();
 return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 };
 function load(key,fallback=[]){
 try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}
 }
+
 let tasks=load(K.tasks),subjects=load(K.subjects),journal=load(K.journal),topics=load(K.topics),settings=load(K.settings,{});
+if(!settings||typeof settings!=='object'||Array.isArray(settings))settings={};
+
 const EXAM_DATE='2027-04-13';
 const PLAN_START='2026-12-03';
 const DAY_MS=86400000;
+const DAILY_TARGET_MINUTES=360;
+
 function localDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function dateISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function addDays(s,n){const d=localDate(s);d.setDate(d.getDate()+n);return dateISO(d)}
 function dayDifference(a,b){return Math.round((localDate(b)-localDate(a))/DAY_MS)}
 function planDay(){return Math.max(1,Math.min(131,dayDifference(PLAN_START,today())+1))}
 function getPhase(){const d=planDay();if(d<=60)return 0;if(d<=90)return 1;if(d<=115)return 2;return 3}
+
 const PHASES=[
 {name:'Complete syllabus coverage',start:1,end:60,description:'Work through every syllabus heading and subtopic. Identify the relevant law, cases, rules and practical applications.'},
 {name:'Consolidation and revision',start:61,end:90,description:'Consolidate the syllabus, revisit earlier topics and close gaps in understanding and recall.'},
 {name:'Past-paper practice',start:91,end:115,description:'Practise timed questions, structure legal answers and apply professional principles to scenarios.'},
 {name:'Final examination preparation',start:116,end:131,description:'Concentrate on weaknesses, final revision, examination technique and readiness.'}
 ];
+
 function getReviews(){return Array.isArray(settings.weeklyReviews)?settings.weeklyReviews:[]}
 
+/* The supplied syllabus seed is retained. It only runs if the topic store is empty. */
 const ZIALE_SYLLABUS = [
 ['1.1','Introduction to the Legal Profession',[
 ['1.1.1','Evolution of the Legal Profession.'],['1.1.2','Characteristics of a Profession.'],['1.1.3','What is Law Practice?'],['1.1.4','Regulation of Law Practice in Zambia.'],['1.1.5','The Law Association of Zambia.'],['1.1.6','Precedence at the Bar.'],['1.1.7','Council of The Law Association of Zambia.'],['1.1.8','Legal Practitioners Committee.'],['1.1.9','Disciplinary Committee.']
@@ -481,17 +562,24 @@ const ZIALE_SYLLABUS = [
 ]],
 ['1.10','Leaving the Law',[]]
 ];
+
 function seedZialeSyllabus(){
 if(topics.length!==0)return;
 const now=new Date().toISOString();
 ZIALE_SYLLABUS.forEach(([sectionCode,sectionName,items])=>{
-topics.push({id:'ziale-'+sectionCode.replace(/[^0-9]/g,'')+'-'+sectionName.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:sectionCode+' '+sectionName,description:'Official syllabus heading',status:'Not started',law:'',cases:'',rules:'',application:'',questions:'',weakness:'',createdAt:now});
+topics.push({id:'ziale-'+sectionCode.replace(/[^0-9]/g,'')+'-'+sectionName.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:sectionCode+' '+sectionName,description:'Official syllabus heading',status:'Not started',law:'',cases:'',rules:'',application:'',questions:'',weakness:'',createdAt:now,isSection:true});
 items.forEach(([code,name],index)=>topics.push({id:'ziale-'+sectionCode.replace(/[^0-9]/g,'')+'-'+index+'-'+code.replace(/[^0-9]/g,''),name:code+' '+name,description:'Under '+sectionCode+' '+sectionName,status:'Not started',law:'',cases:'',rules:'',application:'',questions:'',weakness:'',createdAt:now}));
 });
 localStorage.setItem(K.topics,JSON.stringify(topics));
 }
 
 let taskFilter='all',journalFilter='all',topicFilter='all';
+
+/* Study session records are additive properties inside the existing settings key.
+   No existing localStorage key is renamed or removed. */
+if(!Array.isArray(settings.studySessions))settings.studySessions=[];
+if(settings.activeStudySession===undefined)settings.activeStudySession=null;
+
 function save(){
 try{
 localStorage.setItem(K.tasks,JSON.stringify(tasks));
@@ -499,11 +587,176 @@ localStorage.setItem(K.subjects,JSON.stringify(subjects));
 localStorage.setItem(K.journal,JSON.stringify(journal));
 localStorage.setItem(K.topics,JSON.stringify(topics));
 localStorage.setItem(K.settings,JSON.stringify(settings));
-}catch(e){toast('Unable to save data.')}
+}catch(e){toast('Unable to save data. Please check device storage.')}
 }
+
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function dateLabel(s){if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
 function toast(msg){let el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1800);}
+
+function formatDuration(ms){
+const seconds=Math.max(0,Math.floor(ms/1000));
+const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;
+return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function formatHM(ms){
+const mins=Math.floor(ms/60000);
+return Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
+}
+function sessionElapsed(session){
+if(!session)return 0;
+return Math.max(0,Number(session.elapsedMs)||0)+(session.status==='running'&&session.startedAt?Math.max(0,Date.now()-Number(session.startedAt)):0);
+}
+function sessionDate(s){return (s.finishedAt||s.startedISO||'').slice(0,10)}
+function getSessions(){return settings.studySessions}
+function sessionsForDate(date){return getSessions().filter(s=>sessionDate(s)===date)}
+function totalSessionMs(date){
+return sessionsForDate(date).reduce((sum,s)=>sum+(Number(s.durationMs)||0),0);
+}
+function currentSessionMs(){
+return sessionElapsed(settings.activeStudySession);
+}
+function getTopicName(id){return topics.find(t=>t.id===id)?.name||''}
+
+function updateSessionTopicOptions(){
+const active=settings.activeStudySession;
+const current=$('sessionTopic').value;
+const options=topics.filter(t=>!isSectionTopic(t)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+$('sessionTopic').innerHTML='<option value="">Select an Ethics topic (optional)</option>'+options;
+if(active){
+$('sessionTopic').value=active.topicId||'';
+$('sessionTopic').disabled=true;
+$('sessionType').value=active.type||'New syllabus content';
+$('sessionType').disabled=true;
+}else{
+$('sessionTopic').disabled=false;
+$('sessionType').disabled=false;
+if(topics.some(t=>t.id===current))$('sessionTopic').value=current;
+}
+}
+
+function renderTimer(){
+const s=settings.activeStudySession;
+const elapsed=sessionElapsed(s);
+$('timerDisplay').textContent=formatDuration(elapsed);
+$('timerStartActions').style.display=!s?'flex':'none';
+$('timerRunningActions').style.display=s&&s.status==='running'?'flex':'none';
+$('timerPausedActions').style.display=s&&s.status==='paused'?'flex':'none';
+$('timerDot').classList.toggle('running',!!s&&s.status==='running');
+$('timerStatusBadge').textContent=!s?'Ready':s.status==='running'?'Running':'Paused';
+$('timerStatusText').textContent=!s?'No active study session':s.status==='running'?'Study session in progress': 'Session paused — break time is not counted';
+updateSessionTopicOptions();
+renderStudyStats();
+}
+
+function startSession(){
+if(settings.activeStudySession){toast('A study session is already active');return}
+const session={
+id:uid(),
+topicId:$('sessionTopic').value||'',
+topicName:getTopicName($('sessionTopic').value),
+type:$('sessionType').value,
+startedAt:Date.now(),
+startedISO:new Date().toISOString(),
+elapsedMs:0,
+status:'running'
+};
+settings.activeStudySession=session;
+save();
+renderTimer();
+toast('Study timer started');
+}
+function pauseSession(){
+const s=settings.activeStudySession;
+if(!s||s.status!=='running')return;
+s.elapsedMs=sessionElapsed(s);
+s.startedAt=null;
+s.status='paused';
+save();
+renderTimer();
+toast('Timer paused');
+}
+function resumeSession(){
+const s=settings.activeStudySession;
+if(!s||s.status!=='paused')return;
+s.startedAt=Date.now();
+s.status='running';
+save();
+renderTimer();
+toast('Study timer resumed');
+}
+function finishSession(){
+const s=settings.activeStudySession;
+if(!s)return;
+if(s.status==='running'){
+s.elapsedMs=sessionElapsed(s);
+s.startedAt=null;
+}
+s.durationMs=Math.max(0,Number(s.elapsedMs)||0);
+s.status='completed';
+s.finishedAt=new Date().toISOString();
+settings.studySessions.unshift(s);
+settings.activeStudySession=null;
+save();
+$('finishedSessionId').value=s.id;
+$('finishedSessionDuration').textContent=formatDuration(s.durationMs);
+$('finishedSessionTopic').textContent=(s.topicName||'General study')+' · '+s.type;
+$('sessionReflectionBody').value='';
+closeSheetIfOpen('sessionReflectionOverlay');
+renderTimer();
+renderTasks();
+renderCommandCentre();
+renderTodaySessions();
+openSheet('sessionReflectionOverlay');
+toast('Study time saved');
+}
+function closeSheetIfOpen(id){$(id).classList.remove('open')}
+$('sessionReflectionForm').onsubmit=e=>{
+e.preventDefault();
+const body=$('sessionReflectionBody').value.trim();
+if(body){
+const s=getSessions().find(x=>x.id===$('finishedSessionId').value);
+journal.unshift({
+id:uid(),
+type:$('sessionReflectionType').value,
+title:s?'Study session reflection — '+(s.topicName||s.type):'Study session reflection',
+body,
+subjectId:'',
+topicId:s?.topicId||'',
+createdAt:new Date().toISOString(),
+sessionId:s?.id||''
+});
+save();
+renderJournal();
+}
+closeSheet('sessionReflectionOverlay');
+toast(body?'Reflection saved':'Session recorded');
+};
+function renderTodaySessions(){
+const list=sessionsForDate(today()).slice().reverse();
+$('todaySessionsList').innerHTML=list.length?list.map(s=>`
+<div class="sessionRow">
+<div><strong>${esc(s.topicName||'General study')}</strong><small>${esc(s.type)} · ${new Date(s.finishedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small></div>
+<strong>${formatHM(s.durationMs)}</strong>
+</div>`).join(''):'<div class="subtext">No completed sessions yet today. Start the timer when you begin studying.</div>';
+}
+function renderStudyStats(){
+const ms=totalSessionMs(today())+((settings.activeStudySession&&sessionDate(settings.activeStudySession)===today())?currentSessionMs():0);
+const sessionsToday=sessionsForDate(today()).length+(settings.activeStudySession&&sessionDate(settings.activeStudySession)===today()?1:0);
+const mins=Math.floor(ms/60000);
+const pct=Math.min(100,Math.round(mins/DAILY_TARGET_MINUTES*100));
+$('todayActualHours').textContent=formatHM(ms);
+$('todaySessionCount').textContent=sessionsToday;
+$('todayTargetPercent').textContent=pct+'%';
+$('todayActualBar').style.width=pct+'%';
+$('todayTargetText').textContent=mins>=360?'Daily six-hour target achieved.':(360-mins)+' minutes remaining to reach your daily target.';
+$('heroStudyHours').textContent=(mins/60).toFixed(1).replace('.0','')+' / 6 hrs';
+$('heroLeft').textContent=mins>=360?'Daily target achieved':(360-mins)+' minutes remaining';
+$('todayStudyHours').textContent=formatHM(ms);
+$('todayStudyMinutes').textContent=Math.min(mins,360)+' of 360 minutes';
+$('dailyStudyBar').style.width=pct+'%';
+}
+
 function openLpqeView(view){
 $('lpqeHome').style.display='none';
 $('lpqeCommandView').classList.toggle('active',view==='command');
@@ -522,9 +775,12 @@ function tab(name){
 document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));
 document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
 if(name==='lpqe'){closeLpqeView();renderTopics();renderCommandCentre();}
+if(name==='today'){renderTasks();renderTimer();renderTodaySessions();}
+if(name==='journal')renderJournal();
+if(name==='subjects')renderSubjects();
 }
 function openSheet(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
-function closeSheet(id){$(id).classList.remove('open');document.body.style.overflow=''}
+function closeSheet(id){$(id).classList.remove('open');if(!document.querySelector('.overlay.open'))document.body.style.overflow=''}
 document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeSheet(el.id)}));
 function subjectName(id){return subjects.find(s=>s.id===id)?.name||''}
 function updateSelects(){
@@ -532,13 +788,33 @@ let o=subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).jo
 $('taskSubject').innerHTML='<option value="">No subject</option>'+o;
 $('journalSubject').innerHTML='<option value="">General study</option>'+o;
 }
+
+function setTaskFilter(value,button){
+taskFilter=value;
+document.querySelectorAll('#tab-today .filters .chip').forEach(x=>x.classList.remove('active'));
+button.classList.add('active');
+renderTasks();
+}
+function setJournalFilter(value,button){
+journalFilter=value;
+document.querySelectorAll('#tab-journal .filters .chip').forEach(x=>x.classList.remove('active'));
+button.classList.add('active');
+renderJournal();
+}
+function setTopicFilter(value,button){
+topicFilter=value;
+document.querySelectorAll('#lpqeSyllabusView .filters .chip').forEach(x=>x.classList.remove('active'));
+button.classList.add('active');
+renderTopics();
+}
+
 function renderTasks(){
 let list=tasks.filter(t=>t.date===today());
 let done=list.filter(t=>t.done).length,total=list.length,p=total?Math.round(done/total*100):0;
 const elapsed=planDay(),phaseIndex=getPhase(),phase=PHASES[phaseIndex];
-const phaseLength=phase.end-phase.start+1,phaseProgress=Math.max(0,Math.min(100,Math.round((elapsed-phase.start+1)/phaseLength*100)));
+const phaseLength=phase.end-phase.start+1;
+const phaseProgress=Math.max(0,Math.min(100,Math.round((elapsed-phase.start+1)/phaseLength*100)));
 const phaseStart=addDays(PLAN_START,phase.start-1),phaseEnd=addDays(PLAN_START,phase.end-1);
-const studyMinutes=list.filter(t=>t.done).reduce((sum,t)=>sum+(Number(t.duration)||0),0);
 $('heroLabel').textContent='YOUR CURRENT PREPARATION STAGE';
 $('heroPhaseBadge').textContent='PHASE '+(phaseIndex+1)+' OF 4';
 $('heroStage').textContent=phase.name;
@@ -548,8 +824,6 @@ $('heroStageDay').textContent='Day '+elapsed+' of 131';
 $('heroStagePercent').textContent=phaseProgress+'% of stage';
 $('heroScore').textContent=done+' / '+total;
 $('heroText').textContent=total?(p===100?'All tasks completed. Well done.':(total-done)+' tasks remaining'):'Start with one task.';
-$('heroStudyHours').textContent=(studyMinutes/60).toFixed(1).replace('.0','')+' / 6 hrs';
-$('heroLeft').textContent=Math.max(0,360-studyMinutes)+' minutes remaining';
 $('lpqeHomeDays').textContent=Math.max(0,dayDifference(today(),EXAM_DATE));
 $('lpqeHomePhase').textContent='Phase '+(phaseIndex+1);
 $('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
@@ -563,20 +837,21 @@ $('taskList').innerHTML=shown.length?shown.map(t=>`
 <div class="tasktitle ${t.done?'doneText':''}">${esc(t.title)}</div>
 <div class="meta">
 ${t.subjectId?`<span class="tag">${esc(subjectName(t.subjectId))}</span>`:''}
-<span class="tag ${t.priority.toLowerCase()}">${esc(t.priority)} priority</span>
-<span class="tag">${esc(t.session)}</span>
-${t.duration?`<span class="tag">${t.duration} min</span>`:''}
+<span class="tag ${String(t.priority||'Medium').toLowerCase()}">${esc(t.priority||'Medium')} priority</span>
+<span class="tag">${esc(t.session||'Study')}</span>
+${t.duration?`<span class="tag">${esc(t.duration)} min planned</span>`:''}
 </div>
 ${t.notes?`<div class="subtext">${esc(t.notes)}</div>`:''}
 <div class="meta"><button class="btn ghost" onclick="editTask('${t.id}')">Edit</button><button class="btn ghost" onclick="deleteTask('${t.id}')">Delete</button></div>
 </div></div></div>`).join(''):'<div class="empty"><b>Your queue is clear</b>Add a study task to get started.</div>';
+renderStudyStats();
 }
 function openTask(id){
 $('taskForm').reset();$('taskId').value='';$('taskDate').value=today();$('taskHeading').textContent='Add study task';updateSelects();
 if(id){
 let t=tasks.find(x=>x.id===id);if(!t)return;
 $('taskId').value=id;$('taskTitle').value=t.title;$('taskSubject').value=t.subjectId||'';
-$('taskPriority').value=t.priority;$('taskSession').value=t.session;$('taskDate').value=t.date;
+$('taskPriority').value=t.priority||'Medium';$('taskSession').value=t.session||'Deep study';$('taskDate').value=t.date;
 $('taskDuration').value=t.duration||'';$('taskNotes').value=t.notes||'';
 $('taskHeading').textContent='Edit study task';
 }
@@ -585,15 +860,18 @@ openSheet('taskOverlay');
 function editTask(id){openTask(id)}
 function toggleTask(id){
 let t=tasks.find(x=>x.id===id);if(!t)return;
-t.done=!t.done;t.completedAt=t.done?new Date().toISOString():null;save();renderTasks();renderCommandCentre();toast(t.done?'Task completed':'Task reopened');
+t.done=!t.done;t.completedAt=t.done?new Date().toISOString():null;
+save();renderTasks();renderCommandCentre();toast(t.done?'Task completed':'Task reopened');
 }
 function deleteTask(id){if(!confirm('Delete this task?'))return;tasks=tasks.filter(t=>t.id!==id);save();renderTasks();toast('Task deleted');}
 $('taskForm').onsubmit=e=>{
 e.preventDefault();let id=$('taskId').value;
 let d={title:$('taskTitle').value.trim(),subjectId:$('taskSubject').value,priority:$('taskPriority').value,session:$('taskSession').value,date:$('taskDate').value,duration:$('taskDuration').value,notes:$('taskNotes').value.trim()};
-if(id)Object.assign(tasks.find(t=>t.id===id),d);else tasks.push({id:uid(),...d,done:false});
+if(id){const t=tasks.find(t=>t.id===id);if(t)Object.assign(t,d)}
+else tasks.push({id:uid(),...d,done:false});
 save();closeSheet('taskOverlay');renderTasks();renderCommandCentre();toast('Task saved');
 };
+
 function openSubject(id){
 $('subjectForm').reset();$('subjectId').value='';$('subjectHeading').textContent='Add subject';
 if(id){let s=subjects.find(x=>x.id===id);if(!s)return;$('subjectId').value=id;$('subjectName').value=s.name;$('subjectDescription').value=s.description||'';$('subjectHeading').textContent='Edit subject'}
@@ -601,12 +879,12 @@ openSheet('subjectOverlay');
 }
 $('subjectForm').onsubmit=e=>{
 e.preventDefault();let id=$('subjectId').value,d={name:$('subjectName').value.trim(),description:$('subjectDescription').value.trim()};
-if(id)Object.assign(subjects.find(s=>s.id===id),d);else subjects.push({id:uid(),...d});
+if(id){const s=subjects.find(s=>s.id===id);if(s)Object.assign(s,d)}else subjects.push({id:uid(),...d});
 save();closeSheet('subjectOverlay');renderSubjects();updateSelects();toast('Subject saved');
 };
 function renderSubjects(){
 let q=$('subjectSearch').value.toLowerCase();
-let list=subjects.filter(s=>(s.name+' '+s.description).toLowerCase().includes(q));
+let list=subjects.filter(s=>(s.name+' '+(s.description||'')).toLowerCase().includes(q));
 $('subjectList').innerHTML=list.length?list.map(s=>`
 <div class="card subjectRow"><div class="subjectIcon">${esc(s.name.slice(0,2).toUpperCase())}</div>
 <div class="grow"><div class="subjectName">${esc(s.name)}</div><div class="subjectInfo">${esc(s.description||'')} · ${tasks.filter(t=>t.subjectId===s.id).length} tasks</div></div>
@@ -620,6 +898,7 @@ tasks.forEach(t=>{if(t.subjectId===id)t.subjectId=''});
 journal.forEach(j=>{if(j.subjectId===id)j.subjectId=''});
 save();renderSubjects();updateSelects();
 }
+
 function openJournal(id){
 $('journalForm').reset();$('journalId').value='';$('journalHeading').textContent='New study entry';updateSelects();
 if(id){let j=journal.find(x=>x.id===id);if(!j)return;$('journalId').value=id;$('journalType').value=j.type;$('journalTitle').value=j.title;$('journalBody').value=j.body;$('journalSubject').value=j.subjectId||'';$('journalHeading').textContent='Edit study entry'}
@@ -628,13 +907,14 @@ openSheet('journalOverlay');
 $('journalForm').onsubmit=e=>{
 e.preventDefault();let id=$('journalId').value;
 let d={type:$('journalType').value,title:$('journalTitle').value.trim(),body:$('journalBody').value.trim(),subjectId:$('journalSubject').value};
-if(id)Object.assign(journal.find(j=>j.id===id),d);else journal.unshift({id:uid(),...d,createdAt:new Date().toISOString()});
+if(id){const j=journal.find(j=>j.id===id);if(j)Object.assign(j,d)}
+else journal.unshift({id:uid(),...d,createdAt:new Date().toISOString()});
 save();closeSheet('journalOverlay');renderJournal();toast('Journal saved');
 };
 function renderJournal(){
 let list=journal.filter(j=>journalFilter==='all'||j.type===journalFilter);
 $('journalList').innerHTML=list.length?list.map(j=>`
-<div class="card journal ${j.type}">
+<div class="card journal ${esc(j.type)}">
 <div class="jtype">${j.type==='win'?'Win / milestone':j.type==='hurdle'?'Hurdle / challenge':'Key takeaway'}</div>
 ${j.title?`<div class="topicTitle" style="margin-top:7px">${esc(j.title)}</div>`:''}
 <div class="jbody">${esc(j.body)}</div>
@@ -644,6 +924,7 @@ ${j.title?`<div class="topicTitle" style="margin-top:7px">${esc(j.title)}</div>`
 </div>`).join(''):'<div class="empty"><b>Your study journal is empty</b>Record your hurdles, takeaways and achievements.</div>';
 }
 function removeJournal(id){if(!confirm('Delete this entry?'))return;journal=journal.filter(j=>j.id!==id);save();renderJournal()}
+
 function openTopic(id){
 $('topicForm').reset();$('topicId').value='';$('topicHeading').textContent='Add syllabus topic';
 if(id){let t=topics.find(x=>x.id===id);if(!t)return;
@@ -659,11 +940,11 @@ openSheet('topicOverlay');
 $('topicForm').onsubmit=e=>{
 e.preventDefault();let id=$('topicId').value;
 let d={name:$('topicName').value.trim(),description:$('topicDescription').value.trim(),status:$('topicStatus').value,law:$('topicLaw').value.trim(),cases:$('topicCases').value.trim(),rules:$('topicRules').value.trim(),application:$('topicApplication').value.trim(),questions:$('topicQuestions').value.trim(),weakness:$('topicWeakness').value.trim(),readiness:{understanding:$('readyUnderstanding').checked,law:$('readyLaw').checked,cases:$('readyCases').checked,rules:$('readyRules').checked,application:$('readyApplication').checked,questions:$('readyQuestions').checked}};
-if(id){const existing=topics.find(t=>t.id===id);const oldStatus=existing.status;Object.assign(existing,d);updateTopicRevision(existing,oldStatus);}
-else{const created={id:uid(),...d,createdAt:new Date().toISOString()};topics.push(created);updateTopicRevision(created,'Not started');}
-save();closeSheet('topicOverlay');renderTopics();renderCommandCentre();toast('Topic saved');
+if(id){const existing=topics.find(t=>t.id===id);if(existing){const oldStatus=existing.status;Object.assign(existing,d);updateTopicRevision(existing,oldStatus)}}
+else{const created={id:uid(),...d,createdAt:new Date().toISOString()};topics.push(created);updateTopicRevision(created,'Not started')}
+save();closeSheet('topicOverlay');renderTopics();renderCommandCentre();updateSessionTopicOptions();toast('Topic saved');
 };
-function updateReadinessCount(){const ids=['readyUnderstanding','readyLaw','readyCases','readyRules','readyApplication','readyQuestions'];const n=ids.filter(id=>$(id)?.checked).length;const el=$('readinessCount');if(el)el.textContent=n+' of 6 readiness checks complete';}
+function updateReadinessCount(){const ids=['readyUnderstanding','readyLaw','readyCases','readyRules','readyApplication','readyQuestions'];const n=ids.filter(id=>$(id)?.checked).length;const el=$('readinessCount');if(el)el.textContent=n+' of 6 readiness checks complete'}
 document.querySelectorAll('.readiness input').forEach(el=>el.addEventListener('change',updateReadinessCount));
 function isSectionTopic(t){return !!t.isSection||t.description==='Official syllabus heading'||/^1\.10 Leaving the Law$/.test(t.name||'')}
 function renderTopics(){
@@ -686,19 +967,25 @@ $('topicList').innerHTML=list.length?list.map(t=>`
 ${t.weakness?`<div class="subtext" style="margin-top:9px">Weakness: ${esc(t.weakness)}</div>`:''}
 <div class="topicMeta">Readiness: ${Object.values(t.readiness||{}).filter(Boolean).length} / 6 checks complete</div>
 </div>`).join(''):'<div class="empty"><b>No syllabus topics added</b>Upload or consult your official syllabus, then add its topics here.</div>';
+updateSessionTopicOptions();
 }
 function cycleTopic(id){
 let t=topics.find(x=>x.id===id);if(!t)return;
 let states=['Not started','Studying','Covered — needs revision','Exam-ready'];
-const oldStatus=t.status;t.status=states[(states.indexOf(t.status)+1)%states.length];updateTopicRevision(t,oldStatus);save();renderTopics();renderCommandCentre();toast('Topic status updated');
+const oldStatus=t.status;t.status=states[(states.indexOf(t.status)+1)%states.length];updateTopicRevision(t,oldStatus);
+save();renderTopics();renderCommandCentre();toast('Topic status updated');
 }
-function removeTopic(id){if(!confirm('Delete this topic?'))return;topics=topics.filter(t=>t.id!==id);save();renderTopics()}
+function removeTopic(id){
+if(!confirm('Delete this topic? Existing study sessions will retain their saved topic name.'))return;
+topics=topics.filter(t=>t.id!==id);save();renderTopics();updateSessionTopicOptions();
+}
 function addSuggestedTopics(){
 let names=['Relationship with the Court','Prosecuting fairly','Potential conflicts of interest'];
 let added=0;
 names.forEach(name=>{if(!topics.some(t=>t.name.toLowerCase()===name.toLowerCase())){topics.push({id:uid(),name,description:'Previously discussed topic — confirm against official syllabus',status:'Not started'});added++}});
-save();renderTopics();toast(added+' topics added');
+save();renderTopics();updateSessionTopicOptions();toast(added+' topics added');
 }
+
 function renderCommandCentre(){
 const remaining=Math.max(0,dayDifference(today(),EXAM_DATE));
 const elapsed=Math.min(131,Math.max(1,planDay()));
@@ -716,15 +1003,19 @@ const start=addDays(PLAN_START,x.start-1),end=addDays(PLAN_START,x.end-1);
 const state=elapsed>x.end?'Completed':elapsed>=x.start?'In progress':'Upcoming';
 return `<div class="phaseRow ${i===phaseIndex?'current':''}"><div><div class="phaseName">${i+1}. ${esc(x.name)}</div><div class="phaseDates">${dateLabel(start)} – ${dateLabel(end)} · Days ${x.start}–${x.end}</div></div><span class="status ${state==='In progress'?'studying':state==='Completed'?'ready':''}">${state}</span></div>`;
 }).join('');
-const mins=tasks.filter(t=>t.date===today()&&t.done).reduce((sum,t)=>sum+(Number(t.duration)||0),0);
-$('todayStudyHours').textContent=Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
+const ms=totalSessionMs(today())+((settings.activeStudySession&&sessionDate(settings.activeStudySession)===today())?currentSessionMs():0);
+const mins=Math.floor(ms/60000);
+$('todayStudyHours').textContent=formatHM(ms);
 $('todayStudyMinutes').textContent=Math.min(mins,360)+' of 360 minutes';
-const allocations=[['New syllabus content','3 hours'],['Revision of previous topics','1 hour'],['Cases, legislation and rules','1 hour'],['Examination questions','1 hour']];
-const phaseAllocations=[allocations,[['Targeted gap-closing / new content','1 hour'],['Revision of previous topics','2 hours'],['Cases, legislation and rules','1 hour'],['Examination questions','2 hours']],[['Topic refresh and weak areas','30 minutes'],['Revision of previous topics','1 hour'],['Cases, legislation and rules','1 hour'],['Timed examination practice','3 hours 30 minutes']],[['Weak-topic review','1 hour'],['Final revision','2 hours'],['Legislation and key authorities','1 hour'],['Timed examination practice','2 hours']]];
+const phaseAllocations=[
+[['New syllabus content','3 hours'],['Revision of previous topics','1 hour'],['Cases, legislation and rules','1 hour'],['Examination questions','1 hour']],
+[['Targeted gap-closing / new content','1 hour'],['Revision of previous topics','2 hours'],['Cases, legislation and rules','1 hour'],['Examination questions','2 hours']],
+[['Topic refresh and weak areas','30 minutes'],['Revision of previous topics','1 hour'],['Cases, legislation and rules','1 hour'],['Timed examination practice','3 hours 30 minutes']],
+[['Weak-topic review','1 hour'],['Final revision','2 hours'],['Legislation and key authorities','1 hour'],['Timed examination practice','2 hours']]
+];
 const selected=phaseAllocations[phaseIndex];
 [['allocationNewLabel','allocationNew'],['allocationRevisionLabel','allocationRevision'],['allocationLawLabel','allocationLaw'],['allocationQuestionsLabel','allocationQuestions']].forEach((ids,i)=>{$(ids[0]).textContent=selected[i][0];$(ids[1]).textContent=selected[i][1]});
-$('dailyStudyBar').style.width=Math.min(100,mins/360*100)+'%';
-renderRevisionQueue();renderWeeklyReviews();renderRecovery();
+renderRevisionQueue();renderWeeklyReviews();renderRecovery();renderStudyStats();
 }
 function renderRevisionQueue(){
 const due=[];
@@ -732,10 +1023,10 @@ topics.forEach(t=>(t.revisionDates||[]).forEach((r,i)=>{if(!r.done&&r.date<=toda
 due.sort((a,b)=>a.review.date.localeCompare(b.review.date));
 $('revisionQueue').innerHTML=due.length?due.map(x=>`<div class="card reviewDue"><div class="topicTitle">${esc(x.topic.name)}</div><div class="topicMeta">${x.review.date<today()?'Overdue':'Due today'} · ${x.review.interval}-day review</div><button class="btn light" style="margin-top:9px" onclick="completeRevision('${x.topic.id}',${x.index})">Mark revision complete</button></div>`).join(''):'<div class="empty"><b>No revisions due today</b>When you mark a topic as covered, StudyFlow schedules reviews for the next day, 7 days and 21 days.</div>';
 }
-function completeRevision(id,index){const t=topics.find(x=>x.id===id);if(!t||!t.revisionDates?.[index])return;t.revisionDates[index].done=true;t.revisionDates[index].completedAt=new Date().toISOString();save();renderCommandCentre();toast('Revision recorded');}
+function completeRevision(id,index){const t=topics.find(x=>x.id===id);if(!t||!t.revisionDates?.[index])return;t.revisionDates[index].done=true;t.revisionDates[index].completedAt=new Date().toISOString();save();renderCommandCentre();toast('Revision recorded')}
 function saveWeeklyReview(){
 const review={id:uid(),date:today(),hours:Number($('weeklyHours').value)||0,questions:Number($('weeklyQuestions').value)||0,topics:Number($('weeklyTopics').value)||0,notes:$('weeklyNotes').value.trim(),createdAt:new Date().toISOString()};
-if(!review.hours&&!review.questions&&!review.topics&&!review.notes){toast('Enter at least one review detail');return;}
+if(!review.hours&&!review.questions&&!review.topics&&!review.notes){toast('Enter at least one review detail');return}
 settings.weeklyReviews=getReviews();settings.weeklyReviews.unshift(review);save();$('weeklyHours').value='';$('weeklyQuestions').value='';$('weeklyTopics').value='';$('weeklyNotes').value='';renderWeeklyReviews();toast('Weekly review saved');
 }
 function renderWeeklyReviews(){
@@ -755,11 +1046,11 @@ $('recoveryButton').disabled=!behind;$('recoveryButton').style.opacity=behind?'1
 }
 function createRecoveryTasks(){
 const remainingTopics=topics.filter(t=>!isSectionTopic(t)&&t.status==='Not started');
-if(!remainingTopics.length){toast('No unstarted topics to schedule');return;}
+if(!remainingTopics.length){toast('No unstarted topics to schedule');return}
 const deadline=addDays(PLAN_START,59),daysLeft=Math.max(1,dayDifference(today(),deadline)+1);
 const already=new Set(tasks.filter(t=>!t.done&&t.recoveryTopicId).map(t=>t.recoveryTopicId));
 const unscheduled=remainingTopics.filter(t=>!already.has(t.id));
-if(!unscheduled.length){toast('Recovery tasks have already been created');return;}
+if(!unscheduled.length){toast('Recovery tasks have already been created');return}
 unscheduled.forEach((t,i)=>{
 const offset=Math.min(daysLeft-1,Math.floor(i*daysLeft/unscheduled.length));
 tasks.push({id:uid(),title:'Study: '+t.name,subjectId:'',priority:'High',session:'Deep study',date:addDays(today(),offset),duration:60,notes:'Schedule recovery task generated from the LPQE syllabus tracker.',done:false,recoveryTopicId:t.id});
@@ -768,13 +1059,44 @@ save();renderTasks();renderCommandCentre();toast(unscheduled.length+' recovery t
 }
 function updateTopicRevision(t,previousStatus){
 if((t.status==='Covered — needs revision'||t.status==='Exam-ready')&&previousStatus!=='Covered — needs revision'&&previousStatus!=='Exam-ready'){
-t.coveredAt=new Date().toISOString();t.revisionDates=[1,7,21].map(n=>({date:addDays(today(),n),done:false,interval:n}));
+t.coveredAt=new Date().toISOString();
+t.revisionDates=[1,7,21].map(n=>({date:addDays(today(),n),done:false,interval:n}));
 }
 }
-function renderAll(){updateSelects();renderTasks();renderSubjects();renderJournal();renderTopics();renderCommandCentre()}
-Object.assign(window,{tab,openTask,editTask,toggleTask,deleteTask,openSubject,removeSubject,openJournal,removeJournal,openTopic,cycleTopic,removeTopic,addSuggestedTopics,closeSheet});
+
+function renderAll(){
+updateSelects();
+renderTasks();
+renderSubjects();
+renderJournal();
+renderTopics();
+renderCommandCentre();
+renderTimer();
+renderTodaySessions();
+}
+Object.assign(window,{
+tab,openTask,editTask,toggleTask,deleteTask,openSubject,removeSubject,
+openJournal,removeJournal,openTopic,cycleTopic,removeTopic,addSuggestedTopics,
+closeSheet,openLpqeView,closeLpqeView,setTaskFilter,setJournalFilter,setTopicFilter,
+startSession,pauseSession,resumeSession,finishSession,saveWeeklyReview,createRecoveryTasks
+});
+
 seedZialeSyllabus();
 renderAll();
+
+/* Timer display refreshes from timestamps, not from counting interval ticks.
+   This keeps elapsed time accurate after backgrounding or reloading the page. */
+setInterval(()=>{
+if(settings.activeStudySession){
+renderTimer();
+if($('tab-today').classList.contains('active'))renderTasks();
+}
+},1000);
+
+/* Recover an in-progress session on page load without losing its start timestamp. */
+window.addEventListener('beforeunload',()=>{
+if(settings.activeStudySession)save();
+});
 </script>
 </body>
 </html>
