@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fc">
+<title>Study App — Focus & Progress</title>
+<style>
+:root{--bg:#f4f7fc;--white:#fff;--blue:#2563eb;--blue-dark:#1e40af;--blue-soft:#eff6ff;--blue-line:#dbeafe;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--green:#059669;--green-soft:#ecfdf5;--amber:#d97706;--amber-soft:#fffbeb;--red:#dc2626;--red-soft:#fef2f2;--purple:#7e22ce;--purple-soft:#faf5ff;--shadow:0 4px 16px rgba(15,23,42,.05)}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:540px;margin:auto;min-height:100vh;padding:15px 16px calc(100px + env(safe-area-inset-bottom));position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.brand h1{font-size:23px;letter-spacing:-.7px;margin:2px 0 0;font-weight:850}
+.brand h1 span{color:var(--blue)}
+.sync{font-size:11px;color:var(--green);background:var(--green-soft);border:1px solid #a7f3d0;border-radius:99px;padding:6px 9px;font-weight:750;white-space:nowrap}
+.hero{background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;border-radius:20px;padding:17px 18px;margin-bottom:17px;box-shadow:0 12px 24px rgba(37,99,235,.2);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#ffffff12;right:-45px;top:-65px}
+.hero-top{display:flex;justify-content:space-between;font-size:12px;opacity:.9;position:relative}
+.hero-score{font-size:30px;font-weight:850;letter-spacing:-1px;margin:8px 0 2px}
+.hero-sub{font-size:12px;opacity:.85}
+.progress{height:7px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:13px}
+.progress>i{display:block;height:100%;background:#fff;border-radius:99px;width:0;transition:width .25s}
+.hero-foot{border-top:1px solid #ffffff30;margin-top:13px;padding-top:10px;display:flex;justify-content:space-between;gap:10px;font-size:12px;position:relative}
+.hero-foot strong{font-size:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px}
+.section-head h2{font-size:15px;margin:0;font-weight:800}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.btn{border:0;border-radius:11px;background:var(--blue);color:white;font-weight:800;font-size:12px;padding:10px 13px;cursor:pointer;box-shadow:0 4px 12px #2563eb22}
+.btn.secondary{background:var(--blue-soft);color:var(--blue-dark);border:1px solid var(--blue-line);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;padding:7px}
+.btn.danger{background:var(--red-soft);color:var(--red);box-shadow:none}
+.filter-row{display:flex;gap:7px;overflow:auto;padding:1px 0 8px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:white;color:var(--muted);border-radius:99px;padding:7px 11px;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.task-list,.subject-list,.journal-list{display:flex;flex-direction:column;gap:9px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow)}
+.task-card.done{opacity:.62}
+.task-main{display:flex;align-items:flex-start;gap:10px}
+.tick{width:23px;height:23px;border:1.7px solid #93c5fd;background:var(--blue-soft);color:white;border-radius:8px;flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:900;cursor:pointer;margin-top:1px}
+.task-card.done .tick{background:var(--blue);border-color:var(--blue)}
+.task-info{flex:1;min-width:0;cursor:pointer}
+.task-title{font-size:14px;font-weight:750;line-height:1.35;margin-bottom:6px;overflow-wrap:anywhere}
+.task-card.done .task-title{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.tag{display:inline-flex;padding:3px 7px;border-radius:99px;font-size:10px;font-weight:750;border:1px solid transparent}
+.tag.subject{background:#f1f5f9;color:#334155;border-color:#e2e8f0}
+.tag.high{background:var(--red-soft);color:var(--red);border-color:#fecaca}
+.tag.medium{background:var(--amber-soft);color:#b45309;border-color:#fde68a}
+.tag.low{background:var(--green-soft);color:#047857;border-color:#a7f3d0}
+.tag.session{background:var(--blue-soft);color:var(--blue-dark);border-color:var(--blue-line)}
+.task-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;margin-top:10px;padding-top:8px}
+.task-bottom button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:750;padding:4px;cursor:pointer}
+.task-bottom button.edit{color:var(--blue-dark)}
+.empty{padding:25px 16px;text-align:center;color:var(--muted);font-size:12px;background:#fff;border:1px dashed #cbd5e1;border-radius:15px;line-height:1.6}
+.empty b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100%);background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav-btn{border:0;background:none;color:#94a3b8;font-size:10px;font-weight:750;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.nav-btn .ico{font-size:18px}
+.nav-btn.active{color:var(--blue)}
+.tab{display:none}
+.tab.active{display:block}
+.subject-card{display:flex;align-items:center;gap:11px}
+.subject-icon{width:40px;height:40px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:850;font-size:13px;flex-shrink:0}
+.subject-info{flex:1;min-width:0}
+.subject-name{font-size:14px;font-weight:800}
+.subject-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.subject-actions{display:flex;gap:4px}
+.subject-actions button{border:0;background:transparent;color:var(--muted);padding:5px;font-size:11px;font-weight:750}
+.journal-card{border-left:3px solid var(--blue)}
+.journal-card.hurdle{border-left-color:var(--amber)}
+.journal-card.win{border-left-color:var(--green)}
+.journal-card.takeaway{border-left-color:var(--purple)}
+.journal-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.journal-type{font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:850;color:var(--blue)}
+.journal-card.hurdle .journal-type{color:var(--amber)}
+.journal-card.win .journal-type{color:var(--green)}
+.journal-card.takeaway .journal-type{color:var(--purple)}
+.journal-text{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.journal-meta{font-size:10px;color:var(--muted);margin-top:8px}
+.overlay{position:fixed;inset:0;background:#0f172a88;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:white;width:min(540px,100%);max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:rise .2s ease}
+.handle{height:4px;width:38px;border-radius:9px;background:#cbd5e1;margin:2px auto 15px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.sheet-head h3{font-size:17px;margin:0}
+.close{border:0;background:#f1f5f9;border-radius:50%;width:30px;height:30px;font-size:18px;color:var(--muted)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:13px;color:var(--text);background:#f8fafc;outline:none}
+.field textarea{min-height:95px;resize:vertical;line-height:1.45}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#93c5fd;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet-actions{display:flex;gap:8px;margin-top:17px}
+.sheet-actions>*{flex:1}
+@keyframes rise{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.toast{position:fixed;bottom:85px;left:50%;transform:translate(-50%,12px);background:#0f172a;color:#fff;padding:10px 14px;border-radius:99px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.today-date{font-size:11px;color:var(--muted);font-weight:650}
+.hidden{display:none!important}
+@media(min-width:600px){body{padding:20px 0}.app{border-radius:22px;min-height:calc(100vh - 40px);box-shadow:0 10px 45px #0f172a0b}.bottom-nav{bottom:20px;border-radius:0 0 22px 22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<div class="brand"><small>YOUR PERSONAL STUDY SPACE</small><h1>Study<span>Flow</span></h1></div>
+<div class="sync">● Saved on this device</div>
+</header>
+
+<section class="hero" id="progressHero">
+<div class="hero-top"><span>TODAY'S PROGRESS</span><span id="heroDate"></span></div>
+<div class="hero-score"><span id="doneCount">0</span><span style="font-size:17px;font-weight:650;opacity:.8"> / </span><span id="totalCount" style="font-size:17px;font-weight:650;opacity:.8">0 tasks</span></div>
+<div class="hero-sub" id="progressText">A little progress adds up. Start with one task.</div>
+<div class="progress"><i id="progressFill"></i></div>
+<div class="hero-foot">
+<div><span style="opacity:.8">UP NEXT</span><br><strong id="upNext">Add your first study task</strong></div>
+<div style="text-align:right"><span style="opacity:.8">COMPLETION</span><br><strong id="percent">0%</strong></div>
+</div>
+</section>
+
+<main>
+<section class="tab active" id="tab-today">
+<div class="section-head">
+<div><h2>Today's study queue</h2><div class="today-date" id="todayLabel"></div></div>
+<button class="btn" onclick="openTaskSheet()">＋ Add task</button>
+</div>
+<div class="filter-row" id="todayFilters">
+<button class="chip active" data-filter="all">All</button>
+<button class="chip" data-filter="open">To do</button>
+<button class="chip" data-filter="done">Completed</button>
+</div>
+<div class="task-list" id="todayTasks"></div>
+<div class="section-head">
+<h2>Quick study log</h2>
+<button class="btn secondary" onclick="openJournalSheet()">＋ Add entry</button>
+</div>
+<div class="card" style="font-size:12px;color:var(--muted);line-height:1.5">
+Capture a hurdle, a useful takeaway, or a win while it is still fresh.
+<button class="btn ghost" style="padding:0 3px;color:var(--blue)" onclick="switchTab('journal')">View study log →</button>
+</div>
+</section>
+
+<section class="tab" id="tab-subjects">
+<div class="section-head">
+<div><h2>Subjects & topics</h2><div class="today-date">Build a syllabus that fits your studies</div></div>
+<button class="btn" onclick="openSubjectSheet()">＋ Add subject</button>
+</div>
+<div class="field" style="margin-bottom:10px"><input id="subjectSearch" placeholder="Search subjects…" oninput="renderSubjects()"></div>
+<div class="subject-list" id="subjectList"></div>
+</section>
+
+<section class="tab" id="tab-journal">
+<div class="section-head">
+<div><h2>Study journal</h2><div class="today-date">Your hurdles, takeaways & wins</div></div>
+<button class="btn" onclick="openJournalSheet()">＋ Add entry</button>
+</div>
+<div class="filter-row" id="journalFilters">
+<button class="chip active" data-jfilter="all">All entries</button>
+<button class="chip" data-jfilter="hurdle">Hurdles</button>
+<button class="chip" data-jfilter="takeaway">Takeaways</button>
+<button class="chip" data-jfilter="win">Wins</button>
+</div>
+<div class="journal-list" id="journalList"></div>
+</section>
+</main>
+</div>
+
+<nav class="bottom-nav">
+<button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="ico">☀</span>Today</button>
+<button class="nav-btn" data-tab="subjects" onclick="switchTab('subjects')"><span class="ico">▤</span>Subjects</button>
+<button class="nav-btn" data-tab="journal" onclick="switchTab('journal')"><span class="ico">✎</span>Study log</button>
+</nav>
+
+<div class="overlay" id="taskOverlay" onclick="overlayClose(event,'taskOverlay')">
+<div class="sheet">
+<div class="handle"></div>
+<div class="sheet-head"><h3 id="taskSheetTitle">Add study task</h3><button class="close" onclick="closeSheet('taskOverlay')">×</button></div>
+<form id="taskForm">
+<input type="hidden" id="taskId">
+<div class="field"><label for="taskTitle">WHAT WILL YOU STUDY?</label><input id="taskTitle" required maxlength="140" placeholder="e.g. Read the topic on consideration"></div>
+<div class="field"><label for="taskSubject">SUBJECT / MODULE</label><select id="taskSubject"><option value="">No subject selected</option></select></div>
+<div class="grid2">
+<div class="field"><label for="taskPriority">PRIORITY</label><select id="taskPriority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+<div class="field"><label for="taskSession">FOCUS SESSION</label><select id="taskSession"><option>Deep study</option><option>Reading</option><option>Revision</option><option>Practice questions</option><option>Past paper</option><option>Research</option></select></div>
+</div>
+<div class="grid2">
+<div class="field"><label for="taskDate">STUDY DATE</label><input id="taskDate" type="date" required></div>
+<div class="field"><label for="taskDuration">TARGET (MINUTES)</label><input id="taskDuration" type="number" min="0" max="1440" placeholder="Optional"></div>
+</div>
+<div class="field"><label for="taskDetail">NOTES (OPTIONAL)</label><textarea id="taskDetail" placeholder="What should you cover?"></textarea></div>
+<div class="sheet-actions">
+<button type="button" class="btn secondary" onclick="closeSheet('taskOverlay')">Cancel</button>
+<button class="btn" type="submit">Save task</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="overlay" id="subjectOverlay" onclick="overlayClose(event,'subjectOverlay')">
+<div class="sheet">
+<div class="handle"></div>
+<div class="sheet-head"><h3 id="subjectSheetTitle">Add subject</h3><button class="close" onclick="closeSheet('subjectOverlay')">×</button></div>
+<form id="subjectForm">
+<input type="hidden" id="subjectId">
+<div class="field"><label for="subjectName">SUBJECT / COURSE NAME</label><input id="subjectName" required maxlength="80" placeholder="e.g. Constitutional Law"></div>
+<div class="field"><label for="subjectDescription">DESCRIPTION / MODULE (OPTIONAL)</label><input id="subjectDescription" maxlength="120" placeholder="e.g. Fundamental rights"></div>
+<div class="sheet-actions">
+<button type="button" class="btn secondary" onclick="closeSheet('subjectOverlay')">Cancel</button>
+<button type="submit" class="btn">Save subject</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="overlay" id="journalOverlay" onclick="overlayClose(event,'journalOverlay')">
+<div class="sheet">
+<div class="handle"></div>
+<div class="sheet-head"><h3 id="journalSheetTitle">New study entry</h3><button class="close" onclick="closeSheet('journalOverlay')">×</button></div>
+<form id="journalForm">
+<input type="hidden" id="journalId">
+<div class="field"><label for="journalType">ENTRY TYPE</label><select id="journalType"><option value="takeaway">Key takeaway</option><option value="hurdle">Hurdle / challenge</option><option value="win">Win / milestone</option></select></div>
+<div class="field"><label for="journalTitle">TITLE (OPTIONAL)</label><input id="journalTitle" maxlength="100" placeholder="Give this entry a short heading"></div>
+<div class="field"><label for="journalBody">YOUR ENTRY</label><textarea id="journalBody" required maxlength="3000" placeholder="What did you learn, struggle with, or accomplish?"></textarea></div>
+<div class="field"><label for="journalSubject">SUBJECT (OPTIONAL)</label><select id="journalSubject"><option value="">General study</option></select></div>
+<div class="sheet-actions">
+<button type="button" class="btn secondary" onclick="closeSheet('journalOverlay')">Cancel</button>
+<button type="submit" class="btn">Save entry</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+const KEYS={
+tasks:'studyapp_tasks',
+subjects:'studyapp_subjects',
+journal:'studyapp_journal',
+settings:'studyapp_settings'
+};
+
+const $=id=>document.getElementById(id);
+
+const todayISO=()=>{
+const d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+
+const uid=()=>`${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}`;
+
+function load(key,fallback=[]){
+try{
+const v=JSON.parse(localStorage.getItem(key));
+return v??fallback;
+}catch(e){return fallback;}
+}
+
+let tasks=load(KEYS.tasks);
+let subjects=load(KEYS.subjects);
+let journal=load(KEYS.journal);
+let settings=load(KEYS.settings,{});
+let taskFilter='all';
+let journalFilter='all';
+
+function save(){
+try{
+localStorage.setItem(KEYS.tasks,JSON.stringify(tasks));
+localStorage.setItem(KEYS.subjects,JSON.stringify(subjects));
+localStorage.setItem(KEYS.journal,JSON.stringify(journal));
+localStorage.setItem(KEYS.settings,JSON.stringify(settings));
+}catch(e){toast('Could not save. Device storage may be full.');}
+}
+
+function esc(s=''){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function dateLabel(iso){
+if(!iso)return '';
+const d=new Date(iso+'T12:00:00');
+return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+}
+
+function subjectName(id){
+return subjects.find(s=>s.id===id)?.name||'';
+}
+
+function toast(msg){
+const el=$('toast');
+el.textContent=msg;
+el.classList.add('show');
+clearTimeout(toast.timer);
+toast.timer=setTimeout(()=>el.classList.remove('show'),1900);
+}
+
+function switchTab(tab){
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+tab));
+document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+if(tab==='subjects')renderSubjects();
+if(tab==='journal')renderJournal();
+}
+
+function openSheet(id){
+$(id).classList.add('open');
+document.body.style.overflow='hidden';
+}
+
+function closeSheet(id){
+$(id).classList.remove('open');
+document.body.style.overflow='';
+}
+
+function overlayClose(e,id){
+if(e.target.id===id)closeSheet(id);
+}
+
+function updateSelects(){
+const opts=subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.description?' — '+esc(s.description):''}</option>`).join('');
+$('taskSubject').innerHTML='<option value="">No subject selected</option>'+opts;
+$('journalSubject').innerHTML='<option value="">General study</option>'+opts;
+}
+
+function renderToday(){
+const day=todayISO();
+const list=tasks.filter(t=>t.date===day);
+const done=list.filter(t=>t.done).length;
+const total=list.length;
+const pct=total?Math.round(done/total*100):0;
+
+$('heroDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+$('doneCount').textContent=done;
+$('totalCount').textContent=`${total} ${total===1?'task':'tasks'}`;
+$('progressText').textContent=total
+?(pct===100?'Everything on today’s list is complete. Well done.':`${total-done} ${total-done===1?'task':'tasks'} left. Keep your focus steady.`)
+:'A little progress adds up. Start with one task.';
+$('progressFill').style.width=pct+'%';
+$('percent').textContent=pct+'%';
+
+const next=list.filter(t=>!t.done).sort((a,b)=>({high:0,medium:1,low:2}[a.priority]-({high:0,medium:1,low:2}[b.priority])))[0];
+$('upNext').textContent=next?next.title:'No pending tasks';
+
+let shown=list.filter(t=>taskFilter==='all'||(taskFilter==='done'?t.done:!t.done));
+shown.sort((a,b)=>Number(a.done)-Number(b.done)||({high:0,medium:1,low:2}[a.priority]-({high:0,medium:1,low:2}[b.priority])));
+
+$('todayTasks').innerHTML=shown.length
+?shown.map(taskCard).join('')
+:`<div class="empty"><b>${total?'Nothing in this filter':'Your queue is clear'}</b>${total?'Try another filter.':'Add a study task to plan what you want to cover today.'}</div>`;
+}
+
+function taskCard(t){
+return `<article class="card task-card ${t.done?'done':''}">
+<div class="task-main">
+<button class="tick" aria-label="${t.done?'Mark incomplete':'Mark complete'}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</button>
+<div class="task-info" onclick="editTask('${t.id}')">
+<div class="task-title">${esc(t.title)}</div>
+<div class="meta">
+${t.subjectId&&subjectName(t.subjectId)?`<span class="tag subject">${esc(subjectName(t.subjectId))}</span>`:''}
+<span class="tag ${t.priority}">${t.priority[0].toUpperCase()+t.priority.slice(1)} priority</span>
+<span class="tag session">${esc(t.session)}</span>
+${t.duration?`<span>${Number(t.duration)} min</span>`:''}
+</div>
+</div>
+</div>
+${t.detail?`<div class="small muted" style="margin:8px 0 0 33px">${esc(t.detail)}</div>`:''}
+<div class="task-bottom">
+<span class="small muted">${t.done?'Completed':'Planned'} · ${dateLabel(t.date)}</span>
+<div><button class="edit" onclick="editTask('${t.id}')">Edit</button><button onclick="deleteTask('${t.id}')">Delete</button></div>
+</div>
+</article>`;
+}
+
+function openTaskSheet(id){
+$('taskForm').reset();
+$('taskId').value='';
+$('taskSheetTitle').textContent='Add study task';
+$('taskDate').value=todayISO();
+$('taskPriority').value='medium';
+updateSelects();
+
+if(id){
+const t=tasks.find(x=>x.id===id);
+if(!t)return;
+$('taskId').value=t.id;
+$('taskTitle').value=t.title;
+$('taskSubject').value=t.subjectId||'';
+$('taskPriority').value=t.priority;
+$('taskSession').value=t.session;
+$('taskDate').value=t.date;
+$('taskDuration').value=t.duration||'';
+$('taskDetail').value=t.detail||'';
+$('taskSheetTitle').textContent='Edit study task';
+}
+openSheet('taskOverlay');
+}
+
+function editTask(id){openTaskSheet(id);}
+
+function toggleTask(id){
+const t=tasks.find(x=>x.id===id);
+if(t){
+t.done=!t.done;
+t.completedAt=t.done?new Date().toISOString():null;
+save();
+renderAll();
+toast(t.done?'Task completed':'Task reopened');
+}
+}
+
+function deleteTask(id){
+if(!confirm('Delete this study task?'))return;
+tasks=tasks.filter(t=>t.id!==id);
+save();
+renderAll();
+toast('Task deleted');
+}
+
+$('taskForm').addEventListener('submit',e=>{
+e.preventDefault();
+const id=$('taskId').value;
+const data={
+title:$('taskTitle').value.trim(),
+subjectId:$('taskSubject').value,
+priority:$('taskPriority').value,
+session:$('taskSession').value,
+date:$('taskDate').value,
+duration:$('taskDuration').value?Number($('taskDuration').value):null,
+detail:$('taskDetail').value.trim()
+};
+if(!data.title||!data.date)return;
+if(id){
+const old=tasks.find(t=>t.id===id);
+Object.assign(old,data);
+}else{
+tasks.push({id:uid(),...data,done:false,createdAt:new Date().toISOString()});
+}
+save();
+closeSheet('taskOverlay');
+renderAll();
+toast(id?'Task updated':'Task added');
+});
+
+function renderSubjects(){
+const q=$('subjectSearch').value.trim().toLowerCase();
+const list=subjects.filter(s=>(s.name+' '+(s.description||'')).toLowerCase().includes(q));
+
+$('subjectList').innerHTML=list.length?list.map(s=>{
+const count=tasks.filter(t=>t.subjectId===s.id).length;
+const complete=tasks.filter(t=>t.subjectId===s.id&&t.done).length;
+return `<article class="card subject-card">
+<div class="subject-icon">${esc(s.name.slice(0,2).toUpperCase())}</div>
+<div class="subject-info">
+<div class="subject-name">${esc(s.name)}</div>
+<div class="subject-sub">${esc(s.description||'No module description')} · ${count} ${count===1?'task':'tasks'} · ${complete} completed</div>
+</div>
+<div class="subject-actions">
+<button onclick="editSubject('${s.id}')">Edit</button>
+<button onclick="deleteSubject('${s.id}')">×</button>
+</div>
+</article>`;
+}).join(''):`<div class="empty"><b>${subjects.length?'No matching subjects':'Your syllabus starts here'}</b>${subjects.length?'Try a different search.':'Add your first subject or course module. You can attach study tasks to it as you go.'}</div>`;
+}
+
+function openSubjectSheet(id){
+$('subjectForm').reset();
+$('subjectId').value='';
+$('subjectSheetTitle').textContent='Add subject';
+
+if(id){
+const s=subjects.find(x=>x.id===id);
+if(!s)return;
+$('subjectId').value=s.id;
+$('subjectName').value=s.name;
+$('subjectDescription').value=s.description||'';
+$('subjectSheetTitle').textContent='Edit subject';
+}
+openSheet('subjectOverlay');
+}
+
+function editSubject(id){openSubjectSheet(id);}
+
+function deleteSubject(id){
+const s=subjects.find(x=>x.id===id);
+if(!s)return;
+const count=tasks.filter(t=>t.subjectId===id).length;
+if(!confirm(`Delete “${s.name}”? ${count?count+' linked tasks will remain, but become unassigned.':''}`))return;
+
+subjects=subjects.filter(x=>x.id!==id);
+tasks.forEach(t=>{if(t.subjectId===id)t.subjectId='';});
+journal.forEach(j=>{if(j.subjectId===id)j.subjectId='';});
+save();
+renderAll();
+toast('Subject deleted');
+}
+
+$('subjectForm').addEventListener('submit',e=>{
+e.preventDefault();
+const id=$('subjectId').value;
+const data={
+name:$('subjectName').value.trim(),
+description:$('subjectDescription').value.trim()
+};
+if(!data.name)return;
+if(id)Object.assign(subjects.find(s=>s.id===id),data);
+else subjects.push({id:uid(),...data,createdAt:new Date().toISOString()});
+save();
+closeSheet('subjectOverlay');
+renderAll();
+toast(id?'Subject updated':'Subject added');
+});
+
+function openJournalSheet(id){
+$('journalForm').reset();
+$('journalId').value='';
+$('journalSheetTitle').textContent='New study entry';
+updateSelects();
+
+if(id){
+const j=journal.find(x=>x.id===id);
+if(!j)return;
+$('journalId').value=j.id;
+$('journalType').value=j.type;
+$('journalTitle').value=j.title||'';
+$('journalBody').value=j.body;
+$('journalSubject').value=j.subjectId||'';
+$('journalSheetTitle').textContent='Edit study entry';
+}
+openSheet('journalOverlay');
+}
+
+$('journalForm').addEventListener('submit',e=>{
+e.preventDefault();
+const id=$('journalId').value;
+const data={
+type:$('journalType').value,
+title:$('journalTitle').value.trim(),
+body:$('journalBody').value.trim(),
+subjectId:$('journalSubject').value
+};
+if(!data.body)return;
+if(id)Object.assign(journal.find(j=>j.id===id),data,{updatedAt:new Date().toISOString()});
+else journal.unshift({id:uid(),...data,createdAt:new Date().toISOString()});
+save();
+closeSheet('journalOverlay');
+renderJournal();
+toast(id?'Entry updated':'Entry saved');
+});
+
+function renderJournal(){
+const list=journal.filter(j=>journalFilter==='all'||j.type===journalFilter);
+
+$('journalList').innerHTML=list.length?list.map(j=>`
+<article class="card journal-card ${j.type}">
+<div class="journal-top">
+<span class="journal-type">${j.type==='takeaway'?'Key takeaway':j.type==='hurdle'?'Hurdle / challenge':'Win / milestone'}</span>
+<span class="small muted">${dateLabel((j.createdAt||'').slice(0,10))}</span>
+</div>
+${j.title?`<div style="font-size:13px;font-weight:800;margin-bottom:5px">${esc(j.title)}</div>`:''}
+<div class="journal-text">${esc(j.body)}</div>
+<div class="journal-meta">
+${j.subjectId&&subjectName(j.subjectId)?esc(subjectName(j.subjectId))+' · ':''}
+<button class="btn ghost" style="padding:0 4px" onclick="openJournalSheet('${j.id}')">Edit</button>
+<button class="btn ghost" style="padding:0 4px;color:var(--red)" onclick="deleteJournal('${j.id}')">Delete</button>
+</div>
+</article>`).join(''):`<div class="empty"><b>No entries yet</b>Use your study log to record what you learned, what got in the way, and the milestones worth celebrating.</div>`;
+}
+
+function deleteJournal(id){
+if(!confirm('Delete this study log entry?'))return;
+journal=journal.filter(j=>j.id!==id);
+save();
+renderJournal();
+toast('Entry deleted');
+}
+
+document.querySelectorAll('#todayFilters .chip').forEach(b=>b.addEventListener('click',()=>{
+taskFilter=b.dataset.filter;
+document.querySelectorAll('#todayFilters .chip').forEach(x=>x.classList.toggle('active',x===b));
+renderToday();
+}));
+
+document.querySelectorAll('#journalFilters .chip').forEach(b=>b.addEventListener('click',()=>{
+journalFilter=b.dataset.jfilter;
+document.querySelectorAll('#journalFilters .chip').forEach(x=>x.classList.toggle('active',x===b));
+renderJournal();
+}));
+
+function renderAll(){
+updateSelects();
+renderToday();
+renderSubjects();
+renderJournal();
+}
+
+Object.assign(window,{
+switchTab,openTaskSheet,openSubjectSheet,openJournalSheet,
+closeSheet,overlayClose,toggleTask,editTask,deleteTask,
+editSubject,deleteSubject,deleteJournal
+});
+
+renderAll();
+</script>
+</body>
+</html>
